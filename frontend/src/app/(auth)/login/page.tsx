@@ -1,0 +1,9 @@
+﻿"use client";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+export default function LoginPage() {
+ const router=useRouter(); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const data=new FormData(event.currentTarget);try{const response=await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:data.get("email"),password:data.get("password")})});const result=await response.json();if(!response.ok)throw new Error(result.message??"ورود انجام نشد");router.push("/");}catch(e){setError(e instanceof Error?e.message:"اتصال به سرویس برقرار نشد");}finally{setBusy(false);}}
+ return <main className="auth-page"><Link className="brand" href="/">خاتون<span>.</span></Link><section className="auth-card"><span className="eyebrow">خوش برگشتی</span><h1>ورود به حساب</h1><p>برای ادامه و دیدن انتخاب‌های دوست‌داشتنی‌ات وارد شو.</p><form onSubmit={submit}><label htmlFor="email">ایمیل</label><input id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" required/><label htmlFor="password">رمز عبور</label><input id="password" name="password" type="password" autoComplete="current-password" placeholder="رمز عبورت را وارد کن" required/>{error&&<p className="form-error" role="alert">{error}</p>}<button className="primary" type="submit" disabled={busy}>{busy?"در حال ورود…":"ورود به حساب"}<span>←</span></button></form><div className="auth-bottom"><span>حساب نداری؟ <Link href="/register">ثبت‌نام کن</Link></span></div></section><span className="auth-foot">زیبایی، به روایت تو</span></main>
+}

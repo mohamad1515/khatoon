@@ -1,0 +1,18 @@
+﻿# وضعیت زیرساخت
+
+- [x] pnpm workspace
+- [x] Next.js storefront و تنظیمات TypeScript/ESLint
+- [x] NestJS، API نسخه‌دار و health check
+- [x] پکیج مشترک و Zod
+- [x] PostgreSQL، Drizzle و Docker Compose
+- [x] Migration اولیه تولید شده
+- [x] Swagger/OpenAPI
+- [x] فایل env نمونه و مستند راه‌اندازی
+- [x] Build همه پکیج‌ها
+- [x] Typecheck همه پکیج‌ها
+- [x] Lint همه اپ‌ها
+- [x] Compose config معتبر
+- [x] بررسی HTTP زنده برای صفحه و API سلامت
+- [ ] بالا آوردن دیتابیس و اعمال Migration؛ Docker daemon در دسترس نیست
+
+وضعیت: زیرساخت کد آماده است. دیتابیس محلی پس از اجرای Docker Desktop قابل فعال‌سازی است.

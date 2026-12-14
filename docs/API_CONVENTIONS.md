@@ -1,0 +1,70 @@
+# قراردادهای REST API
+
+## نسخه‌بندی
+مسیر پایه پیشنهادی: `/api/v1`
+
+## قواعد عمومی
+- منابع با نام جمع و kebab-case نام‌گذاری شوند.
+- از HTTP Method متناسب استفاده شود.
+- ورودی‌ها در Backend اعتبارسنجی شوند.
+- Pagination، Filtering و Sorting قرارداد ثابت داشته باشند.
+- تاریخ‌ها در قالب ISO 8601 و ترجیحاً UTC باشند.
+
+## نمونه مسیرها
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/refresh`
+- `GET /api/v1/products`
+- `GET /api/v1/products/:slug`
+- `GET /api/v1/categories`
+- `GET /api/v1/me`
+- `GET /api/v1/me/orders`
+- `GET /api/v1/me/wishlist`
+- `POST /api/v1/cart/items`
+- `POST /api/v1/orders`
+- `GET /api/v1/admin/orders`
+
+## Pagination
+پارامترهای پیشنهادی:
+- `page`
+- `limit`
+- `sort`
+- `order`
+- `search`
+
+حداکثر `limit` باید در Backend محدود شود.
+
+## خطاها
+ساختار خطا باید یکپارچه باشد و شامل کد قابل اتکا، پیام امن و جزئیات اعتبارسنجی در صورت نیاز باشد. Stack Trace و جزئیات داخلی در Production افشا نشوند.
+
+## امنیت
+- Authentication و Authorization برای هر Endpoint بررسی شود.
+- درخواست‌های حساس Rate Limit داشته باشند.
+- قیمت، تخفیف و موجودی از داده ارسالی کلاینت پذیرفته نشوند.
+- عملیات پرداخت با شناسه‌های امن و تأیید سمت سرور انجام شوند.
+## Authentication و کاربران
+
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/logout`
+- `POST /api/v1/auth/refresh`
+- `POST /api/v1/auth/forgot-password`
+- `POST /api/v1/auth/reset-password`
+- `GET /api/v1/me`
+- `PATCH /api/v1/me`
+- `GET /api/v1/me/addresses`
+## فاز ۳ — احراز هویت در حال پیاده‌سازی
+
+- `POST /api/v1/auth/register`: ساخت Customer با رمز هش‌شده و cookie نشست
+- `POST /api/v1/auth/login`: ورود با ایمیل و رمز
+- `POST /api/v1/auth/logout`: حذف cookie نشست
+- `GET /api/v1/auth/me`: دریافت پروفایل با JWT معتبر
+
+Access token فعلی ۱۵ دقیقه عمر دارد و در cookie با HttpOnly، SameSite=Lax و Secure در production قرار می‌گیرد. Refresh token، بازیابی رمز و تأیید ایمیل هنوز پیاده نشده‌اند.
+## دسته‌بندی
+- `GET /api/v1/products` فهرست مرتب‌شدهٔ کالاهای منتشرشده را برمی‌گرداند.
+- `GET /api/v1/categories` دسته‌های مرتب‌شده را همراه با زیرمجموعه‌های هر دسته برمی‌گرداند.
+
+فهرست محصولات باید `search`، `category`، `page`، `limit`، `sort` و `order` را بپذیرد. وزن بسته، وضعیت موجودی، اطلاعات نگهداری و ترکیبات فقط از دادهٔ ثبت‌شدهٔ محصول برگردانده شوند.
+
+قیمت پاسخ محصول در `priceToman` و وزن در `weight` ارائه می‌شوند؛ هر دو تا ثبت مقدار واقعی nullable هستند. کالاهای بدون قیمت در ویترین معرفی می‌شوند، اما قابل افزودن به سبد نیستند.

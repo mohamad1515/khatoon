@@ -1,0 +1,27 @@
+{
+    "version":  "7",
+    "dialect":  "postgresql",
+    "entries":  [
+                    {
+                        "idx":  0,
+                        "breakpoints":  true,
+                        "when":  1797201000000,
+                        "version":  "7",
+                        "tag":  "0000_auth_schema"
+                    },
+                    {
+                        "idx":  1,
+                        "breakpoints":  true,
+                        "when":  1797201000001,
+                        "version":  "7",
+                        "tag":  "0001_seed_roles"
+                    },
+                    {
+                        "idx":  2,
+                        "breakpoints":  true,
+                        "when":  1797201000002,
+                        "version":  "7",
+                        "tag":  "0002_catalog_schema"
+                    }
+                ]
+}
