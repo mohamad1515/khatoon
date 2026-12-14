@@ -1,6 +1,14 @@
-﻿# Migrationهای هویت و نقش‌ها
+﻿# Migrationهای پایگاه داده
 
 - `0003_auth_schema.sql`: ساخت users، roles، permissions و جدول‌های اتصال
 - `0004_seed_roles.sql`: ایجاد Customer/Admin/Super Admin و permissionهای پایه
 
-این SQLها یک‌بار روی PostgreSQL توسعه اعمال شده‌اند. metadata migrationهای قبلی Drizzle به prompt تعاملی رسیده است؛ برای دیتابیس خالی اجرای مستقیم همین دو فایل با `psql` ممکن است تا metadata مهاجرت در commit بعدی تمیز شود.
+برای دیتابیس خالی، migrationهای Drizzle شامل:
+- احراز هویت و نقش‌ها
+- کاتالوگ
+- سبد و علاقه‌مندی‌ها
+- آدرس‌ها، موجودی و سفارش‌ها
+- ارسال و پرداخت
+- refresh session
+
+SQLهای هر migration در پوشهٔ `backend/drizzle` نگهداری می‌شوند. با Docker فعال اجرا: `pnpm db:migrate`.

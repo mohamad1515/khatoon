@@ -22,6 +22,41 @@
                         "when":  1797201000002,
                         "version":  "7",
                         "tag":  "0002_catalog_schema"
+                    },
+                    {
+                        "idx":  3,
+                        "breakpoints":  true,
+                        "when":  1797201000003,
+                        "version":  "7",
+                        "tag":  "0003_catalog_product_details"
+                    },
+                    {
+                        "idx":  4,
+                        "breakpoints":  true,
+                        "when":  1797201000004,
+                        "version":  "7",
+                        "tag":  "0004_cart_wishlist"
+                    },
+                    {
+                        "idx":  5,
+                        "breakpoints":  true,
+                        "when":  1797201000005,
+                        "version":  "7",
+                        "tag":  "0005_addresses_inventory_orders"
+                    },
+                    {
+                        "idx":  6,
+                        "breakpoints":  true,
+                        "when":  1797201000006,
+                        "version":  "7",
+                        "tag":  "0006_shipments_payments"
+                    },
+                    {
+                        "idx":  7,
+                        "breakpoints":  true,
+                        "when":  1797201000007,
+                        "version":  "7",
+                        "tag":  "0007_refresh_sessions"
                     }
                 ]
 }

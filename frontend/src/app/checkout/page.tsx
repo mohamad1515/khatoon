@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { z } from "zod";
+import { apiGet, apiRequest } from "@/lib/api";
+
+const cartItemSchema = z.object({
+  productSlug: z.string(),
+  quantity: z.number(),
+  name: z.string(),
+  priceToman: z.number().nullable(),
+  weight: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+});
+const addressSchema = z.object({
+  id: z.string(),
+  recipientName: z.string(),
+  phone: z.string(),
+  province: z.string(),
+  city: z.string(),
+  postalCode: z.string(),
+  addressLine: z.string(),
+  isDefault: z.boolean(),
+});
+const orderSchema = z.object({
+  id: z.string(),
+  orderNumber: z.string(),
+  subtotalToman: z.number(),
+  shippingCostToman: z.number(),
+  totalToman: z.number(),
+  status: z.string(),
+  paymentStatus: z.string(),
+});
+
+export default function CheckoutPage() {
+  const [cart, setCart] = useState<z.infer<typeof cartItemSchema>[]>([]);
+  const [addresses, setAddresses] = useState<z.infer<typeof addressSchema>[]>([]);
+  const [addressId, setAddressId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [order, setOrder] = useState<z.infer<typeof orderSchema> | null>(null);
+
+  useEffect(() => {
+    Promise.all([
+      apiGet("/cart", z.array(cartItemSchema)),
+      apiGet("/me/addresses", z.array(addressSchema)),
+    ]).then(([nextCart, nextAddresses]) => {
+      setCart(nextCart);
+      setAddresses(nextAddresses);
+      setAddressId(nextAddresses.find((item) => item.isDefault)?.id ?? nextAddresses[0]?.id ?? "");
+    }).catch((cause: unknown) => {
+      setError(cause instanceof Error ? cause.message : "عدم دسترسی به حساب کاربری");
+    }).finally(() => setLoading(false));
+  }, []);
+
+  async function addAddress(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      const created = await apiRequest("/me/addresses", "POST", addressSchema, {
+        recipientName: form.get("recipientName"),
+        phone: form.get("phone"),
+        province: form.get("province"),
+        city: form.get("city"),
+        postalCode: form.get("postalCode"),
+        addressLine: form.get("addressLine"),
+        isDefault: true,
+      });
+      setAddresses((current) => [...current, created]);
+      setAddressId(created.id);
+      event.currentTarget.reset();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ثبت آدرس ناموفق بود");
+    }
+  }
+
+  async function submitOrder() {
+    setError("");
+    if (!addressId) {
+      setError("ابتدا آدرس تحویل را ثبت کنید.");
+      return;
+    }
+    try {
+      const created = await apiRequest("/orders", "POST", orderSchema, { addressId });
+      setOrder(created);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ثبت سفارش ناموفق بود");
+    }
+  }
+
+  const total = cart.reduce((sum, item) => sum + (item.priceToman ?? 0) * item.quantity, 0);
+
+  if (loading) return <main className="checkout-page"><p role="status">در حال آماده‌سازی checkout…</p></main>;
+  if (order) {
+    return (
+      <main className="checkout-page">
+        <section className="checkout-success" role="status">
+          <span className="eyebrow">ثبت سفارش انجام شد</span>
+          <h1>شماره سفارش {order.orderNumber}</h1>
+          <p>وضعیت: {order.status} · پرداخت: {order.paymentStatus}</p>
+          <p>مبلغ سفارش: {order.totalToman.toLocaleString("fa-IR")} تومان</p>
+          <Link className="primary" href="/">بازگشت به فروشگاه</Link>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="checkout-page">
+      <Link className="back-link" href="/">← بازگشت به فروشگاه</Link>
+      <h1>تکمیل خرید</h1>
+      {error && <p className="form-error" role="alert">{error}</p>}
+
+      <div className="checkout-grid">
+        <section>
+          <h2>آدرس تحویل</h2>
+          {addresses.length > 0 && (
+            <div className="address-list">
+              {addresses.map((address) => (
+                <label key={address.id}>
+                  <input type="radio" name="address" value={address.id} checked={addressId === address.id} onChange={() => setAddressId(address.id)} />
+                  <span><strong>{address.recipientName}</strong><br />{address.province}، {address.city}، {address.addressLine} — {address.postalCode}</span>
+                </label>
+              ))}
+            </div>
+          )}
+          <form className="address-form" onSubmit={addAddress}>
+            <input name="recipientName" placeholder="نام گیرنده" required minLength={2} />
+            <input name="phone" placeholder="شماره تماس" required minLength={7} />
+            <input name="province" placeholder="استان" required minLength={2} />
+            <input name="city" placeholder="شهر" required minLength={2} />
+            <input name="postalCode" placeholder="کد پستی" required minLength={3} />
+            <textarea name="addressLine" placeholder="آدرس کامل" required minLength={5} />
+            <button className="primary" type="submit">ثبت آدرس جدید</button>
+          </form>
+        </section>
+
+        <aside className="checkout-summary">
+          <h2>خلاصه سفارش</h2>
+          {cart.map((item) => (
+            <div className="checkout-item" key={item.productSlug}>
+              <span>{item.name} × {item.quantity.toLocaleString("fa-IR")}</span>
+              <b>{((item.priceToman ?? 0) * item.quantity).toLocaleString("fa-IR")} تومان</b>
+            </div>
+          ))}
+          {cart.length === 0 && <p>سبد پایدار خالی است.</p>}
+          <div className="checkout-total"><span>جمع</span><b>{total.toLocaleString("fa-IR")} تومان</b></div>
+          <button className="checkout-button" type="button" disabled={cart.length === 0} onClick={submitOrder}>ثبت سفارش آزمایشی</button>
+        </aside>
+      </div>
+    </main>
+  );
+}

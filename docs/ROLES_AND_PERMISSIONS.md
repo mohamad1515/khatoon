@@ -7,6 +7,7 @@
 - Super Admin: مدیر ارشد
 
 ## نمونه Permissionها
+- categories.create / categories.update / categories.delete
 - products.read / products.create / products.update / products.delete
 - orders.read / orders.update / orders.cancel / orders.refund
 - users.read / users.update / users.disable

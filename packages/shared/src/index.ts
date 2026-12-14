@@ -5,6 +5,8 @@ export const environmentSchema = z.object({
   DATABASE_URL: z.string().url().default("postgres://khatoon:khatoon_local@localhost:5432/khatoon"),
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
   ACCESS_TOKEN_SECRET: z.string().min(32).default("dev-only-access-secret-change-before-deployment-123"),
+  REFRESH_TOKEN_SECRET: z.string().min(32).default("dev-only-refresh-secret-change-before-deployment-123"),
+  SHIPPING_COST_TOMAN: z.coerce.number().int().min(0).default(0),
 });
 export type Environment = z.infer<typeof environmentSchema>;
 export const healthResponseSchema = z.object({ status: z.literal("ok"), timestamp: z.iso.datetime() });
@@ -14,6 +16,9 @@ export const loginRequestSchema = z.object({ email: z.email(), password: z.strin
 export const userProfileSchema = z.object({ id: z.uuid(), fullName: z.string(), email: z.email(), emailVerifiedAt: z.iso.datetime().nullable() });
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
+export const forgotPasswordRequestSchema = z.object({ email: z.email() });
+export const resetPasswordRequestSchema = z.object({ token: z.string().min(20), password: z.string().min(10).max(128) });
+export const verifyEmailRequestSchema = z.object({ token: z.string().min(20) });
 export type UserProfile = z.infer<typeof userProfileSchema>;
 export const catalogSubcategorySchema = z.object({
   slug: z.string().min(1),
@@ -42,9 +47,84 @@ export const catalogProductSchema = z.object({
   weight: z.string().nullable(),
   description: z.string().nullable(),
   imageUrl: z.url().nullable(),
+  ingredients: z.string().nullable().optional(),
+  allergens: z.string().nullable().optional(),
+  storageInstructions: z.string().nullable().optional(),
+  usageInstructions: z.string().nullable().optional(),
+  shelfLife: z.string().nullable().optional(),
 });
 export const catalogCategoriesSchema = z.array(catalogCategorySchema);
 export const catalogProductsSchema = z.array(catalogProductSchema);
 export type CatalogSubcategory = z.infer<typeof catalogSubcategorySchema>;
 export type CatalogCategory = z.infer<typeof catalogCategorySchema>;
 export type CatalogProduct = z.infer<typeof catalogProductSchema>;
+export const catalogProductsQuerySchema = z.object({
+  q: z.string().trim().max(160).optional(),
+  categorySlug: z.string().trim().max(120).optional(),
+  subcategorySlug: z.string().trim().max(120).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(24),
+});
+export type CatalogProductsQuery = z.infer<typeof catalogProductsQuerySchema>;
+
+export const catalogCategoryWriteSchema = z.object({
+  slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  name: z.string().trim().min(1).max(120),
+  tone: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  symbol: z.string().trim().min(1).max(16),
+  sortOrder: z.number().int().min(0),
+});
+export const catalogSubcategoryWriteSchema = z.object({
+  slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  categorySlug: z.string().trim().min(1).max(120),
+  name: z.string().trim().min(1).max(120),
+  sortOrder: z.number().int().min(0),
+});
+export const catalogProductWriteSchema = z.object({
+  slug: z.string().trim().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  name: z.string().trim().min(1).max(160),
+  subcategorySlug: z.string().trim().min(1).max(120),
+  priceToman: z.number().int().min(0).nullable().optional(),
+  weight: z.string().trim().min(1).max(80).nullable().optional(),
+  description: z.string().trim().min(1).nullable().optional(),
+  imageUrl: z.url().nullable().optional(),
+  ingredients: z.string().trim().min(1).nullable().optional(),
+  allergens: z.string().trim().min(1).nullable().optional(),
+  storageInstructions: z.string().trim().min(1).nullable().optional(),
+  usageInstructions: z.string().trim().min(1).nullable().optional(),
+  shelfLife: z.string().trim().min(1).max(120).nullable().optional(),
+  isPublished: z.boolean().optional(),
+  sortOrder: z.number().int().min(0),
+});
+export type CatalogCategoryWrite = z.infer<typeof catalogCategoryWriteSchema>;
+export type CatalogSubcategoryWrite = z.infer<typeof catalogSubcategoryWriteSchema>;
+export type CatalogProductWrite = z.infer<typeof catalogProductWriteSchema>;
+
+export const cartItemInputSchema = z.object({
+  productSlug: z.string().trim().min(1).max(160),
+  quantity: z.number().int().min(1).max(99).default(1),
+});
+export type CartItemInput = z.infer<typeof cartItemInputSchema>;
+
+export const addressInputSchema = z.object({
+  recipientName: z.string().trim().min(2).max(120),
+  phone: z.string().trim().min(7).max(32),
+  province: z.string().trim().min(2).max(80),
+  city: z.string().trim().min(2).max(80),
+  postalCode: z.string().trim().min(3).max(20),
+  addressLine: z.string().trim().min(5).max(500),
+  isDefault: z.boolean().optional().default(false),
+});
+export const checkoutInputSchema = z.object({
+  addressId: z.uuid(),
+});
+export type AddressInput = z.infer<typeof addressInputSchema>;
+export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
+
+export const orderStatusUpdateSchema = z.object({
+  status: z.enum(["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled"]),
+  paymentStatus: z.enum(["unpaid", "paid", "refunded", "failed"]).optional(),
+  carrier: z.string().trim().min(2).max(120).optional(),
+  trackingNumber: z.string().trim().min(3).max(120).optional(),
+});
+export type OrderStatusUpdate = z.infer<typeof orderStatusUpdateSchema>;

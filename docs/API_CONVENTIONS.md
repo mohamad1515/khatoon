@@ -60,7 +60,7 @@
 - `POST /api/v1/auth/logout`: حذف cookie نشست
 - `GET /api/v1/auth/me`: دریافت پروفایل با JWT معتبر
 
-Access token فعلی ۱۵ دقیقه عمر دارد و در cookie با HttpOnly، SameSite=Lax و Secure در production قرار می‌گیرد. Refresh token، بازیابی رمز و تأیید ایمیل هنوز پیاده نشده‌اند.
+Access token فعلی ۱۵ دقیقه عمر دارد و در cookie HttpOnly، SameSite=Lax و Secure در production قرار می‌گیرد. Refresh token در cookie جداگانه با عمر ۳۰ روز نگهداری و هنگام refresh چرخانده می‌شود. تأیید ایمیل و بازیابی رمز با توکن امضاشده پیاده شده‌اند؛ ارسال ایمیل واقعی به Provider ایمیل متصل نیست.
 ## دسته‌بندی
 - `GET /api/v1/products` فهرست مرتب‌شدهٔ کالاهای منتشرشده را برمی‌گرداند.
 - `GET /api/v1/categories` دسته‌های مرتب‌شده را همراه با زیرمجموعه‌های هر دسته برمی‌گرداند.

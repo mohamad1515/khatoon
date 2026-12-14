@@ -23,7 +23,7 @@ export default function LoginPage() {
      {error && <p id="login-error" className="form-error" role="alert">{error}</p>}
      <button className="primary" type="submit" disabled={busy}>{busy ? "در حال ورود…" : "ورود به حساب"}<span aria-hidden="true">←</span></button>
     </form>
-    <div className="auth-bottom"><span>حساب نداری؟ <Link href="/register">ثبت‌نام کن</Link></span></div>
+    <div className="auth-bottom"><span><Link href="/forgot-password">رمز عبور را فراموش کرده‌ای؟</Link></span><span>حساب نداری؟ <Link href="/register">ثبت‌نام کن</Link></span></div>
    </section>
    <span className="auth-foot">طعم خوبِ خانه، برای هر روز</span>
   </main>

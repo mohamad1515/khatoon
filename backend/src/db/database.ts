@@ -5,6 +5,9 @@ import * as usersSchema from "../users/users.schema";
 import * as rolesSchema from "../roles/roles.schema";
 import * as permissionsSchema from "../roles/permissions.schema";
 import * as catalogSchema from "../catalog/catalog.schema";
-const schema = { ...inventorySchema, ...usersSchema, ...rolesSchema, ...permissionsSchema, ...catalogSchema };
+import * as cartSchema from "../cart/cart.schema";
+import * as ordersSchema from "../orders/orders.schema";
+import * as authSessionSchema from "../auth/auth-session.schema";
+const schema = { ...inventorySchema, ...usersSchema, ...rolesSchema, ...permissionsSchema, ...catalogSchema, ...cartSchema, ...ordersSchema, ...authSessionSchema };
 export type AppDatabase = ReturnType<typeof drizzle<typeof schema>>;
 export function createDatabase(pool: Pool) { return drizzle(pool, { schema }); }

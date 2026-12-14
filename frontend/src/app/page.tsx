@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import { apiGet } from "@/lib/api";
 import { useShopState } from "@/lib/shop-state";
 import { categoriesSchema, productsSchema, type Product, type CatalogCategory } from "@/lib/products";
@@ -168,7 +169,7 @@ export default function Home() {
           <a href="#story" onClick={() => setMenuOpen(false)}>قصهٔ خاتون</a>
         </nav>
         <div className="header-actions">
-          <a className="account-link" href="/login">حساب کاربری</a>
+          <a className="account-link" href="/account">حساب کاربری</a>
           <button
             className="bag"
             aria-expanded={cartOpen}
@@ -313,12 +314,17 @@ export default function Home() {
                 className="product-art food-product-art"
                 style={{ "--tone": product.tone } as CSSProperties}
               >
-                <div className="food-pack">
-                  <div className="pack-top" />
-                  <b>{product.symbol}</b>
-                  <strong>خاتون</strong>
-                  <span>{product.name}</span>
-                </div>
+                {product.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={product.imageUrl} alt={product.name} className="catalog-product-image" />
+                ) : (
+                  <div className="food-pack" role="img" aria-label={`تصویر بسته‌بندی ${product.name}`}>
+                    <div className="pack-top" />
+                    <b>{product.symbol}</b>
+                    <strong>خاتون</strong>
+                    <span>{product.name}</span>
+                  </div>
+                )}
                 <button
                   onClick={() => toggleFavorite(product.slug)}
                   aria-label={`${favorites.includes(product.slug) ? "حذف" : "افزودن"} ${product.name} ${favorites.includes(product.slug) ? "از" : "به"} علاقه‌مندی‌ها`}
@@ -332,7 +338,7 @@ export default function Home() {
                 <span>{product.subcategoryName}</span>
                 {product.weight && <span className="weight">{product.weight}</span>}
               </div>
-              <h3>{product.name}</h3>
+              <h3><a href={`/products/${product.slug}`}>{product.name}</a></h3>
               {product.description && <p className="product-description">{product.description}</p>}
               <div className="product-buy">
                 <div className="price">{product.priceToman === null ? "قیمت ثبت نشده" : toman(product.priceToman)}</div>
@@ -424,7 +430,7 @@ export default function Home() {
                   <b>{toman(total)}</b>
                 </div>
                 <p className="cart-note">هزینهٔ ارسال در مرحلهٔ بعد محاسبه می‌شود.</p>
-                <button className="checkout-button" disabled>ثبت سفارش به‌زودی فعال می‌شود</button>
+                <Link className="checkout-button" href="/checkout">ادامه برای تکمیل خرید</Link>
               </>
             )}
           </aside>

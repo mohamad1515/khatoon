@@ -6,9 +6,9 @@
 - [x] هش رمز با scrypt داخلی Node و salt تصادفی
 - [x] نقش‌های پایه و Permissionها در SQL seed
 - [x] access token پانزده‌دقیقه‌ای در cookie HttpOnly، SameSite=Lax؛ Secure در production
-- [ ] تأیید حساب
-- [ ] Refresh token و ابطال نشست بلندمدت
-- [ ] بازیابی رمز
+- [x] تأیید حساب
+- [x] Refresh token و ابطال نشست بلندمدت
+- [x] بازیابی رمز
 
 ## پیاده‌سازی و بررسی
 - [x] Schema کاربران/RBAC و SQL migration
