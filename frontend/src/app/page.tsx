@@ -5,24 +5,18 @@ import Link from "next/link";
 import { apiGet } from "@/lib/api";
 import { useShopState } from "@/lib/shop-state";
 import { categoriesSchema, productsSchema, type Product, type CatalogCategory } from "@/lib/products";
+import { ProductCard } from "@/components/product-card";
 
 type PricedProduct = Product & { priceToman: number };
 
 const toman = (price: number) => `${price.toLocaleString("fa-IR")} تومان`;
 
-function Icon({ name, size = 20, filled = false }: { name: "search" | "heart" | "close"; size?: number; filled?: boolean }) {
+function Icon({ name, size = 20 }: { name: "search" | "close"; size?: number }) {
   if (name === "search") {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
         <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (name === "heart") {
-    return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} aria-hidden="true">
-        <path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.5 1-1a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -44,7 +38,7 @@ export default function Home() {
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLElement | null>(null);
-  const { cart, favorites, add, changeQuantity, toggleFavorite } = useShopState();
+  const { cart, add, changeQuantity } = useShopState();
 
   useEffect(() => {
     let active = true;
@@ -308,52 +302,7 @@ export default function Home() {
       {catalogError && <p className="catalog-status form-error" role="alert">{catalogError}</p>}
       {!catalogLoading && !catalogError && (
         <section className="products">
-          {filtered.map((product) => (
-            <article className="product" key={product.slug}>
-              <div
-                className="product-art food-product-art"
-                style={{ "--tone": product.tone } as CSSProperties}
-              >
-                {product.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.imageUrl} alt={product.name} className="catalog-product-image" />
-                ) : (
-                  <div className="food-pack" role="img" aria-label={`تصویر بسته‌بندی ${product.name}`}>
-                    <div className="pack-top" />
-                    <b>{product.symbol}</b>
-                    <strong>خاتون</strong>
-                    <span>{product.name}</span>
-                  </div>
-                )}
-                <button
-                  onClick={() => toggleFavorite(product.slug)}
-                  aria-label={`${favorites.includes(product.slug) ? "حذف" : "افزودن"} ${product.name} ${favorites.includes(product.slug) ? "از" : "به"} علاقه‌مندی‌ها`}
-                  aria-pressed={favorites.includes(product.slug)}
-                  className={`heart ${favorites.includes(product.slug) ? "is-favorite" : ""}`}
-                >
-                  <Icon name="heart" filled={favorites.includes(product.slug)} />
-                </button>
-              </div>
-              <div className="product-meta">
-                <span>{product.subcategoryName}</span>
-                {product.weight && <span className="weight">{product.weight}</span>}
-              </div>
-              <h3><a href={`/products/${product.slug}`}>{product.name}</a></h3>
-              {product.description && <p className="product-description">{product.description}</p>}
-              <div className="product-buy">
-                <div className="price">{product.priceToman === null ? "قیمت ثبت نشده" : toman(product.priceToman)}</div>
-                <button
-                  aria-label={product.priceToman === null ? `قیمت ${product.name} ثبت نشده` : `افزودن ${product.name} به سبد`}
-                  title={product.priceToman === null ? "تا ثبت قیمت امکان افزودن به سبد نیست" : undefined}
-                  disabled={product.priceToman === null}
-                  onClick={() => add(product.slug)}
-                  className="add-to-cart"
-                >
-                  +
-                </button>
-              </div>
-            </article>
-          ))}
+          {filtered.map((product) => <ProductCard key={product.slug} product={product} />)}
         </section>
       )}
       {!catalogLoading && !catalogError && filtered.length === 0 && (

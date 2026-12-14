@@ -1,13 +1,12 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { apiGet } from "@/lib/api";
-import { productsSchema, type Product } from "@/lib/products";
+import { productsSchema } from "@/lib/products";
+import { ProductCard } from "@/components/product-card";
 
 const pageSize = 12;
-const toman = (price: number) => `${price.toLocaleString("fa-IR")} تومان`;
 
 export const metadata: Metadata = {
   title: "همهٔ محصولات",
@@ -26,40 +25,6 @@ function getPaginationItems(currentPage: number, totalPages: number) {
     const previousPage = sortedPages[index - 1];
     return previousPage && page - previousPage > 1 ? ["ellipsis", page] : [page];
   });
-}
-
-function ProductCard({ product }: { product: Product }) {
-  return (
-    <article className="product">
-      <Link
-        className="product-art food-product-art"
-        href={`/products/${product.slug}`}
-        style={{ "--tone": product.tone } as CSSProperties}
-        aria-label={`مشاهدهٔ ${product.name}`}
-      >
-        {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.imageUrl} alt={product.name} className="catalog-product-image" loading="lazy" />
-        ) : (
-          <div className="food-pack" role="img" aria-label={`تصویر بسته‌بندی ${product.name}`}>
-            <div className="pack-top" />
-            <b>{product.symbol}</b>
-            <strong>خاتون</strong>
-            <span>{product.name}</span>
-          </div>
-        )}
-      </Link>
-      <div className="product-meta">
-        <span>{product.subcategoryName}</span>
-        {product.weight && <span className="weight">{product.weight}</span>}
-      </div>
-      <h2><Link href={`/products/${product.slug}`}>{product.name}</Link></h2>
-      {product.description && <p className="product-description">{product.description}</p>}
-      <p className="listing-product-price">
-        {product.priceToman === null ? "قیمت ثبت نشده" : toman(product.priceToman)}
-      </p>
-    </article>
-  );
 }
 
 export default async function AllProductsPage({
