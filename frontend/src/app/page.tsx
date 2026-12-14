@@ -165,7 +165,7 @@ export default function Home() {
         </button>
         <nav id="primary-navigation" className={menuOpen ? "is-open" : ""}>
           <a href="#collections" onClick={() => setMenuOpen(false)}>دسته‌بندی‌ها</a>
-          <a href="#products" onClick={() => setMenuOpen(false)}>محصولات</a>
+          <Link href="/products" onClick={() => setMenuOpen(false)}>محصولات</Link>
           <a href="#story" onClick={() => setMenuOpen(false)}>قصهٔ خاتون</a>
         </nav>
         <div className="header-actions">
@@ -209,7 +209,7 @@ export default function Home() {
           <span className="eyebrow">از هر گوشهٔ آشپزخانه</span>
           <h2>چی می‌پزی <em>امروز؟</em></h2>
         </div>
-        <a href="#products">دیدن همهٔ محصولات <span>←</span></a>
+        <Link href="/products">دیدن همهٔ محصولات <span>←</span></Link>
       </section>
       <section className="collections food-collections">
         {categories.map((category, index) => (
@@ -249,7 +249,7 @@ export default function Home() {
           <span className="eyebrow">از کاتالوگ خاتون</span>
           <h2>محصولات <em>خاتون</em></h2>
         </div>
-        <a href="#products" onClick={() => selectCategory(null)}>همهٔ محصولات <span>←</span></a>
+        <Link href="/products">همهٔ محصولات <span>←</span></Link>
       </section>
       <section className="catalog-tools">
         <label className="search-box">

@@ -28,6 +28,12 @@ export class CatalogController {
     return this.catalog.getProducts(catalogProductsQuerySchema.parse(query));
   }
 
+  @Get("products/count")
+  @ApiOperation({ summary: "Count published catalog products" })
+  getProductsCount() {
+    return this.catalog.getProductsCount();
+  }
+
   @Get("admin/catalog/products")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("products.read")

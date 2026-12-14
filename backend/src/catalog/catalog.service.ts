@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, asc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, ilike, or, sql } from "drizzle-orm";
 import type {
   CatalogCategoryWrite,
   CatalogProductWrite,
@@ -68,6 +68,14 @@ export class CatalogService {
       .orderBy(asc(catalogCategories.sortOrder), asc(catalogSubcategories.sortOrder), asc(catalogProducts.sortOrder))
       .limit(query.pageSize)
       .offset(offset);
+  }
+
+  async getProductsCount() {
+    const [result] = await this.db
+      .select({ count: count() })
+      .from(catalogProducts)
+      .where(eq(catalogProducts.isPublished, true));
+    return result.count;
   }
 
   getAdminProducts(query: CatalogProductsQuery = { page: 1, pageSize: 100 }) {
