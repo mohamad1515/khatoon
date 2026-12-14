@@ -28,6 +28,15 @@ export class CatalogController {
     return this.catalog.getProducts(catalogProductsQuerySchema.parse(query));
   }
 
+  @Get("admin/catalog/products")
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission("products.read")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "List all catalog products for administration" })
+  getAdminProducts(@Query() query: unknown) {
+    return this.catalog.getAdminProducts(catalogProductsQuerySchema.parse(query));
+  }
+
   @Get("products/:slug")
   @ApiOperation({ summary: "Get a published catalog product" })
   getProduct(@Param("slug") slug: string) {

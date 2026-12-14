@@ -33,11 +33,19 @@ const orderSchema = z.object({
   paymentStatus: z.string(),
 });
 
+const paymentStatusLabels: Record<string, string> = {
+  unpaid: "پرداخت‌نشده",
+  paid: "پرداخت‌شده",
+  refunded: "بازپرداخت‌شده",
+  failed: "ناموفق",
+};
+
 export default function CheckoutPage() {
   const [cart, setCart] = useState<z.infer<typeof cartItemSchema>[]>([]);
   const [addresses, setAddresses] = useState<z.infer<typeof addressSchema>[]>([]);
   const [addressId, setAddressId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<z.infer<typeof orderSchema> | null>(null);
 
@@ -82,15 +90,18 @@ export default function CheckoutPage() {
       setError("ابتدا آدرس تحویل را ثبت کنید.");
       return;
     }
+    setSubmitting(true);
     try {
       const created = await apiRequest("/orders", "POST", orderSchema, { addressId });
       setOrder(created);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ثبت سفارش ناموفق بود");
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  const total = cart.reduce((sum, item) => sum + (item.priceToman ?? 0) * item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + (item.priceToman ?? 0) * item.quantity, 0);
 
   if (loading) return <main className="checkout-page"><p role="status">در حال آماده‌سازی checkout…</p></main>;
   if (order) {
@@ -99,8 +110,14 @@ export default function CheckoutPage() {
         <section className="checkout-success" role="status">
           <span className="eyebrow">ثبت سفارش انجام شد</span>
           <h1>شماره سفارش {order.orderNumber}</h1>
-          <p>وضعیت: {order.status} · پرداخت: {order.paymentStatus}</p>
-          <p>مبلغ سفارش: {order.totalToman.toLocaleString("fa-IR")} تومان</p>
+          <p>وضعیت پرداخت: {paymentStatusLabels[order.paymentStatus] ?? order.paymentStatus}</p>
+          {order.paymentStatus === "unpaid" && <p>درگاه پرداخت آنلاین هنوز فعال نیست؛ این سفارش بدون پرداخت ثبت شده است.</p>}
+          <div className="checkout-summary">
+            <div className="checkout-item"><span>جمع کالاها</span><b>{order.subtotalToman.toLocaleString("fa-IR")} تومان</b></div>
+            <div className="checkout-item"><span>هزینه ارسال</span><b>{order.shippingCostToman.toLocaleString("fa-IR")} تومان</b></div>
+            <div className="checkout-total"><span>مبلغ نهایی</span><b>{order.totalToman.toLocaleString("fa-IR")} تومان</b></div>
+          </div>
+          <Link className="primary" href={`/account/orders/${order.id}`}>مشاهده جزئیات سفارش</Link>
           <Link className="primary" href="/">بازگشت به فروشگاه</Link>
         </section>
       </main>
@@ -146,8 +163,12 @@ export default function CheckoutPage() {
             </div>
           ))}
           {cart.length === 0 && <p>سبد پایدار خالی است.</p>}
-          <div className="checkout-total"><span>جمع</span><b>{total.toLocaleString("fa-IR")} تومان</b></div>
-          <button className="checkout-button" type="button" disabled={cart.length === 0} onClick={submitOrder}>ثبت سفارش آزمایشی</button>
+          <div className="checkout-item"><span>جمع کالاها</span><b>{subtotal.toLocaleString("fa-IR")} تومان</b></div>
+          <p>هزینه ارسال در مبلغ نهایی سفارش لحاظ می‌شود.</p>
+          <p>درگاه پرداخت آنلاین هنوز فعال نیست؛ با ثبت سفارش، سفارش بدون پرداخت ذخیره می‌شود.</p>
+          <button className="checkout-button" type="button" disabled={cart.length === 0 || !addressId || submitting} onClick={submitOrder}>
+            {submitting ? "در حال ثبت سفارش…" : "ثبت سفارش بدون پرداخت"}
+          </button>
         </aside>
       </div>
     </main>

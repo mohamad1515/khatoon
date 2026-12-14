@@ -22,7 +22,18 @@
 - `GET /api/v1/me/wishlist`
 - `POST /api/v1/cart/items`
 - `POST /api/v1/orders`
+- `GET /api/v1/admin/catalog/products`
+- `POST /api/v1/admin/catalog/products`
+- `PATCH /api/v1/admin/catalog/products/:slug`
+- `DELETE /api/v1/admin/catalog/products/:slug`
+- `POST /api/v1/admin/catalog/categories`
+- `PUT /api/v1/admin/catalog/categories/:slug`
+- `POST /api/v1/admin/catalog/subcategories`
+- `PUT /api/v1/admin/catalog/subcategories/:slug`
 - `GET /api/v1/admin/orders`
+- `PATCH /api/v1/admin/orders/:id/status`
+
+`GET /api/v1/admin/orders` requires `orders.read` and returns orders with customer contact details, the saved delivery address, item snapshots, and shipment information. Updating status through `PATCH /api/v1/admin/orders/:id/status` requires `orders.update` and enforces the transitions and payment rules described below.
 
 ## Pagination
 پارامترهای پیشنهادی:
@@ -42,6 +53,12 @@
 - درخواست‌های حساس Rate Limit داشته باشند.
 - قیمت، تخفیف و موجودی از داده ارسالی کلاینت پذیرفته نشوند.
 - عملیات پرداخت با شناسه‌های امن و تأیید سمت سرور انجام شوند.
+
+## وضعیت سفارش
+- گذارهای مجاز: `pending → confirmed → preparing → shipped → delivered`.
+- سفارش‌های `pending`، `confirmed` و `preparing` را می‌توان لغو کرد؛ سفارش لغوشده یا تحویل‌شده terminal است.
+- ارسال یا تحویل فقط پس از تأیید پرداخت مجاز است.
+- لغو سفارش پرداخت‌شده فقط پس از ثبت بازپرداخت مجاز است.
 ## Authentication و کاربران
 
 - `POST /api/v1/auth/register`

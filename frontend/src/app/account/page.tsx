@@ -109,6 +109,15 @@ export default function AccountPage() {
         </section>
       )}
 
+      {profile?.roles?.some((role) => role === "Admin" || role === "Super Admin") && (
+        <section className="account-section">
+          <div className="admin-row-actions">
+            <Link className="primary" href="/admin/catalog">مدیریت کاتالوگ</Link>
+            <Link className="admin-secondary" href="/admin/orders">مدیریت سفارش‌ها</Link>
+          </div>
+        </section>
+      )}
+
       <section className="account-section">
         <div className="account-section-head">
           <h2>آدرس‌های من</h2>

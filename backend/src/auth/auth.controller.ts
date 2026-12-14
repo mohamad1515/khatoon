@@ -4,13 +4,14 @@ import { forgotPasswordRequestSchema, loginRequestSchema, registerRequestSchema,
 import type { Request as ExpressRequest, Response } from "express";
 import { AuthService } from "./auth.service";
 import { JwtAuthGuard } from "./jwt-auth.guard";
+import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
-  @Post("register") @ApiOperation({ summary: "Create a customer account" })
+  @Post("register") @UseGuards(AuthRateLimitGuard) @ApiOperation({ summary: "Create a customer account" })
   async register(@Body() body: unknown, @Res({ passthrough: true }) response: Response) { const result = await this.auth.register(registerRequestSchema.parse(body)); this.setAccessCookie(response, result.accessToken); this.setRefreshCookie(response, result.refreshToken); return { user: result.user }; }
-  @Post("login") @ApiOperation({ summary: "Login with email and password" })
+  @Post("login") @UseGuards(AuthRateLimitGuard) @ApiOperation({ summary: "Login with email and password" })
   async login(@Body() body: unknown, @Res({ passthrough: true }) response: Response) { const result = await this.auth.login(loginRequestSchema.parse(body)); this.setAccessCookie(response, result.accessToken); this.setRefreshCookie(response, result.refreshToken); return { user: result.user }; }
   @Post("logout") @ApiOperation({ summary: "Clear the access token cookie" })
   async logout(@Request() request: ExpressRequest, @Res({ passthrough: true }) response: Response) {
@@ -19,7 +20,7 @@ export class AuthController {
     response.clearCookie("khatoon_refresh", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api/v1/auth" });
     return { success: true };
   }
-  @Post("refresh")
+  @Post("refresh") @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: "Rotate the refresh session and issue a new access token" })
   async refresh(@Request() request: ExpressRequest, @Res({ passthrough: true }) response: Response) {
     const result = await this.auth.refresh(request.cookies?.khatoon_refresh);
@@ -32,9 +33,9 @@ export class AuthController {
   @Post("verification/request")
   @UseGuards(JwtAuthGuard)
   requestVerification(@Request() request: ExpressRequest & { user: { sub: string } }) { return this.auth.requestVerification(request.user.sub); }
-  @Post("forgot-password")
+  @Post("forgot-password") @UseGuards(AuthRateLimitGuard)
   forgotPassword(@Body() body: unknown) { return this.auth.forgotPassword(forgotPasswordRequestSchema.parse(body).email); }
-  @Post("reset-password")
+  @Post("reset-password") @UseGuards(AuthRateLimitGuard)
   resetPassword(@Body() body: unknown) { const input = resetPasswordRequestSchema.parse(body); return this.auth.resetPassword(input.token, input.password); }
   @Get("me") @UseGuards(JwtAuthGuard) @ApiBearerAuth()
   @ApiOperation({ summary: "Get the current account profile" })

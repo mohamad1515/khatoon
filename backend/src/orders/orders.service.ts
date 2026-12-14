@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { AddressInput, CheckoutInput, OrderStatusUpdate } from "@khatoon/shared";
 import { DATABASE } from "../db/database.module";
 import type { AppDatabase } from "../db/database";
@@ -7,6 +7,8 @@ import { environmentSchema } from "@khatoon/shared";
 import { catalogProducts } from "../catalog/catalog.schema";
 import { cartItems, carts } from "../cart/cart.schema";
 import { addresses, inventoryItems, orderItems, orders, paymentAttempts, shipments } from "./orders.schema";
+import { users } from "../users/users.schema";
+import { getOrderStatusUpdateError } from "./order-status";
 
 @Injectable()
 export class OrdersService {
@@ -72,9 +74,16 @@ export class OrdersService {
       }
 
       for (const item of snapshots) {
-        await tx.update(inventoryItems)
+        const [reserved] = await tx.update(inventoryItems)
           .set({ reservedQuantity: sql`${inventoryItems.reservedQuantity} + ${item.quantity}`, updatedAt: new Date() })
-          .where(eq(inventoryItems.productSlug, item.productSlug));
+          .where(and(
+            eq(inventoryItems.productSlug, item.productSlug),
+            sql`${inventoryItems.quantity} - ${inventoryItems.reservedQuantity} >= ${item.quantity}`,
+          ))
+          .returning({ productSlug: inventoryItems.productSlug });
+        if (!reserved) {
+            throw new BadRequestException(`موجودی محصول «${item.productName}» همزمان تغییر کرده و کافی نیست`);
+        }
       }
 
       const subtotal = snapshots.reduce((sum, item) => sum + item.lineTotalToman, 0);
@@ -114,7 +123,42 @@ export class OrdersService {
   }
 
   async getAllOrders() {
-    return this.db.select().from(orders).orderBy(sql`${orders.createdAt} desc`);
+    const allOrders = await this.db.select().from(orders).orderBy(sql`${orders.createdAt} desc`);
+    if (!allOrders.length) return [];
+
+    const orderIds = allOrders.map((order) => order.id);
+    const userIds = [...new Set(allOrders.map((order) => order.userId))];
+    const addressIds = [...new Set(allOrders.flatMap((order) => order.addressId ? [order.addressId] : []))];
+    const [items, allShipments, allAddresses, customers] = await Promise.all([
+      this.db.select().from(orderItems).where(inArray(orderItems.orderId, orderIds)),
+      this.db.select().from(shipments).where(inArray(shipments.orderId, orderIds)),
+      addressIds.length
+        ? this.db.select().from(addresses).where(inArray(addresses.id, addressIds))
+        : Promise.resolve([]),
+      this.db.select({
+        id: users.id,
+        fullName: users.fullName,
+        email: users.email,
+      }).from(users).where(inArray(users.id, userIds)),
+    ]);
+
+    const itemsByOrder = new Map<string, typeof items>();
+    for (const item of items) {
+      const orderItemsForOrder = itemsByOrder.get(item.orderId) ?? [];
+      orderItemsForOrder.push(item);
+      itemsByOrder.set(item.orderId, orderItemsForOrder);
+    }
+    const shipmentByOrder = new Map(allShipments.map((shipment) => [shipment.orderId, shipment]));
+    const addressById = new Map(allAddresses.map((address) => [address.id, address]));
+    const customerById = new Map(customers.map((customer) => [customer.id, customer]));
+
+    return allOrders.map((order) => ({
+      ...order,
+      customer: customerById.get(order.userId) ?? null,
+      address: order.addressId ? addressById.get(order.addressId) ?? null : null,
+      items: itemsByOrder.get(order.id) ?? [],
+      shipment: shipmentByOrder.get(order.id) ?? null,
+    }));
   }
 
   async updateOrderStatus(orderId: string, input: OrderStatusUpdate) {
@@ -122,6 +166,17 @@ export class OrdersService {
     return this.db.transaction(async (tx) => {
       const [existing] = await tx.select().from(orders).where(eq(orders.id, orderId)).limit(1);
       if (!existing) throw new NotFoundException("سفارش یافت نشد");
+      const nextPaymentStatus = paymentStatus ?? existing.paymentStatus;
+      const updateError = getOrderStatusUpdateError(existing.status, status, existing.paymentStatus, nextPaymentStatus);
+      if (updateError === "invalid-transition") {
+        throw new BadRequestException("تغییر وضعیت سفارش مجاز نیست");
+      }
+      if (updateError === "payment-required") {
+        throw new BadRequestException("ارسال سفارش فقط پس از تأیید پرداخت ممکن است");
+      }
+      if (updateError === "refund-required") {
+        throw new BadRequestException("لغو سفارش پرداخت‌شده پس از ثبت بازپرداخت ممکن است");
+      }
 
       if (status === "cancelled" && existing.status !== "cancelled") {
         const items = await tx.select({
@@ -150,23 +205,24 @@ export class OrdersService {
       }
 
       if (status === "shipped" || status === "delivered") {
+        const statusChangedAt = new Date();
         await tx.insert(shipments).values({
           orderId,
           ...(carrier ? { carrier } : {}),
           ...(trackingNumber ? { trackingNumber } : {}),
           status,
-          shippedAt: status === "shipped" || status === "delivered" ? new Date() : undefined,
-          deliveredAt: status === "delivered" ? new Date() : undefined,
-          updatedAt: new Date(),
+          shippedAt: statusChangedAt,
+          ...(status === "delivered" ? { deliveredAt: statusChangedAt } : {}),
+          updatedAt: statusChangedAt,
         }).onConflictDoUpdate({
           target: shipments.orderId,
           set: {
             ...(carrier ? { carrier } : {}),
             ...(trackingNumber ? { trackingNumber } : {}),
             status,
-            ...(status === "shipped" || status === "delivered" ? { shippedAt: new Date() } : {}),
-            ...(status === "delivered" ? { deliveredAt: new Date() } : {}),
-            updatedAt: new Date(),
+            shippedAt: sql`coalesce(${shipments.shippedAt}, ${statusChangedAt})`,
+            ...(status === "delivered" ? { deliveredAt: sql`coalesce(${shipments.deliveredAt}, ${statusChangedAt})` } : {}),
+            updatedAt: statusChangedAt,
           },
         });
       }

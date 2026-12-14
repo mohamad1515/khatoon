@@ -1102,6 +1102,274 @@ main {
   margin-top: var(--space-8);
 }
 
+.admin-page {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: var(--space-10) 0;
+}
+
+.admin-panel {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-product-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-taxonomy-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.admin-taxonomy-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-taxonomy-list > article {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.admin-taxonomy-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-category-swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.admin-taxonomy-head small,
+.admin-taxonomy-list li small {
+  display: block;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.admin-taxonomy-list ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding-inline-start: var(--space-6);
+}
+
+.admin-taxonomy-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-product-form label,
+.admin-list-head label {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-product-form input,
+.admin-product-form textarea,
+.admin-product-form select,
+.admin-list-head input {
+  width: 100%;
+  min-height: var(--input-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: var(--space-3);
+}
+
+.admin-field-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-product-form details {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.admin-product-form details summary {
+  cursor: pointer;
+  margin-bottom: var(--space-4);
+}
+
+.admin-publish-toggle {
+  display: flex !important;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-content: start;
+  gap: var(--space-2) !important;
+}
+
+.admin-publish-toggle input {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--color-primary);
+}
+
+.admin-form-actions,
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-secondary,
+.admin-danger {
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: var(--space-2) var(--space-3);
+}
+
+.admin-danger {
+  color: var(--color-error);
+}
+
+.admin-secondary:disabled,
+.admin-danger:disabled,
+.admin-product-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-notice {
+  color: var(--color-primary-hover);
+}
+
+.admin-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-products-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+
+.admin-products-table th,
+.admin-products-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3);
+  vertical-align: middle;
+}
+
+.admin-products-table td:first-child {
+  min-width: 180px;
+}
+
+.admin-orders-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-order-card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.admin-order-heading,
+.admin-order-meta,
+.admin-order-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.admin-order-heading h2 {
+  margin: 0;
+}
+
+.admin-order-meta {
+  justify-content: flex-start;
+  color: var(--color-muted);
+}
+
+.admin-order-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-block: var(--space-5);
+}
+
+.admin-order-details h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.admin-order-details p {
+  margin: var(--space-1) 0;
+}
+
+.admin-order-items {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.admin-order-form {
+  align-items: end;
+  justify-content: flex-start;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.admin-order-form label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 150px;
+  color: var(--color-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-order-form input,
+.admin-order-form select {
+  min-height: var(--input-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: var(--space-2) var(--space-3);
+}
+
+.admin-products-table td small {
+  display: block;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
 .account-section-head {
   display: flex;
   justify-content: space-between;
@@ -1880,6 +2148,57 @@ footer .brand {
 @media (max-width: 720px) {
   .product-detail {
     width: calc(100% - 24px);
+  }
+
+  .admin-page {
+    width: calc(100% - 32px);
+  }
+
+  .admin-panel {
+    padding: var(--space-4);
+  }
+
+  .admin-product-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-taxonomy-forms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-taxonomy-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .admin-taxonomy-head .admin-row-actions {
+    grid-column: 1 / -1;
+  }
+
+  .admin-taxonomy-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-field-wide {
+    grid-column: auto;
+  }
+
+  .admin-list-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-order-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-order-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-order-form label {
+    width: 100%;
   }
 
   .account-page {

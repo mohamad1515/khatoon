@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, asc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, eq, ilike, or, sql } from "drizzle-orm";
 import type {
   CatalogCategoryWrite,
   CatalogProductWrite,
@@ -68,6 +68,51 @@ export class CatalogService {
       .orderBy(asc(catalogCategories.sortOrder), asc(catalogSubcategories.sortOrder), asc(catalogProducts.sortOrder))
       .limit(query.pageSize)
       .offset(offset);
+  }
+
+  getAdminProducts(query: CatalogProductsQuery = { page: 1, pageSize: 100 }) {
+    const filters = [sql`true`];
+    if (query.categorySlug) filters.push(eq(catalogCategories.slug, query.categorySlug));
+    if (query.subcategorySlug) filters.push(eq(catalogSubcategories.slug, query.subcategorySlug));
+    if (query.q) {
+      const search = `%${query.q}%`;
+      filters.push(or(
+        ilike(catalogProducts.name, search),
+        ilike(catalogProducts.description, search),
+        ilike(catalogSubcategories.name, search),
+        ilike(catalogCategories.name, search),
+      )!);
+    }
+
+    return this.db
+      .select({
+        slug: catalogProducts.slug,
+        name: catalogProducts.name,
+        categorySlug: catalogCategories.slug,
+        categoryName: catalogCategories.name,
+        subcategorySlug: catalogSubcategories.slug,
+        subcategoryName: catalogSubcategories.name,
+        tone: catalogCategories.tone,
+        symbol: catalogCategories.symbol,
+        priceToman: catalogProducts.priceToman,
+        weight: catalogProducts.weight,
+        description: catalogProducts.description,
+        imageUrl: catalogProducts.imageUrl,
+        ingredients: catalogProducts.ingredients,
+        allergens: catalogProducts.allergens,
+        storageInstructions: catalogProducts.storageInstructions,
+        usageInstructions: catalogProducts.usageInstructions,
+        shelfLife: catalogProducts.shelfLife,
+        isPublished: catalogProducts.isPublished,
+        sortOrder: catalogProducts.sortOrder,
+      })
+      .from(catalogProducts)
+      .innerJoin(catalogSubcategories, eq(catalogProducts.subcategorySlug, catalogSubcategories.slug))
+      .innerJoin(catalogCategories, eq(catalogSubcategories.categorySlug, catalogCategories.slug))
+      .where(and(...filters))
+      .orderBy(asc(catalogCategories.sortOrder), asc(catalogSubcategories.sortOrder), asc(catalogProducts.sortOrder))
+      .limit(query.pageSize)
+      .offset((query.page - 1) * query.pageSize);
   }
 
   async getProduct(slug: string) {

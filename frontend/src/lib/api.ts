@@ -6,7 +6,7 @@ export async function apiGet<T>(path: string, schema: z.ZodType<T>, init?: Reque
   return schema.parse(await response.json());
 }
 
-export async function apiRequest<T>(path: string, method: "POST" | "PATCH" | "DELETE", schema: z.ZodType<T>, body?: unknown): Promise<T> {
+export async function apiRequest<T>(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", schema: z.ZodType<T>, body?: unknown): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     method,
     credentials: "include",

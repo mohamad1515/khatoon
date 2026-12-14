@@ -18,4 +18,4 @@
 - [x] unauthenticated `/me` پاسخ 401
 - [x] صفحات storefront/login/register پاسخ HTTP 200
 - [x] Build، typecheck و lint موفق
-- [ ] همگام‌سازی metadata قدیمی Drizzle برای `pnpm db:migrate` دیتابیس‌های تازه
+- [x] همگام‌سازی metadata قدیمی Drizzle برای `pnpm db:migrate` دیتابیس‌های تازه

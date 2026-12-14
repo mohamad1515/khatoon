@@ -5,9 +5,10 @@ import { environmentSchema } from "@khatoon/shared";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./jwt.strategy";
+import { AuthRateLimitGuard } from "./auth-rate-limit.guard";
 @Module({
   imports: [PassportModule, JwtModule.register({ secret: environmentSchema.parse(process.env).ACCESS_TOKEN_SECRET, signOptions: { expiresIn: "15m" } })],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, AuthRateLimitGuard],
 })
 export class AuthModule {}
