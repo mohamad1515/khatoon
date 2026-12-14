@@ -9,6 +9,29 @@ type PricedProduct = Product & { priceToman: number };
 
 const toman = (price: number) => `${price.toLocaleString("fa-IR")} تومان`;
 
+function Icon({ name, size = 20, filled = false }: { name: "search" | "heart" | "close"; size?: number; filled?: boolean }) {
+  if (name === "search") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+        <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (name === "heart") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} aria-hidden="true">
+        <path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.5 1-1a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -122,9 +145,11 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <>
+      <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+      <main id="main-content">
       <div className="announcement">
-        ادویه‌های تازه و سبزیجات خشک خاتون <span>✦</span> عطر و طعم برای آشپزی هر روز
+        ادویه‌های تازه و سبزیجات خشک خاتون — عطر و طعم برای آشپزی هر روز
       </div>
       <header className="topbar">
         <a className="brand" href="#home">خاتون<span>.</span></a>
@@ -135,7 +160,7 @@ export default function Home() {
           aria-label={menuOpen ? "بستن منو" : "بازکردن منو"}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {menuOpen ? "×" : "☰"}
+          {menuOpen ? <Icon name="close" /> : <span aria-hidden="true" />}
         </button>
         <nav id="primary-navigation" className={menuOpen ? "is-open" : ""}>
           <a href="#collections" onClick={() => setMenuOpen(false)}>دسته‌بندی‌ها</a>
@@ -161,23 +186,21 @@ export default function Home() {
           <h1>عطرِ خانه،<br /><em>توی هر قاشق.</em></h1>
           <p>ادویه‌های تک‌ماده‌ای و ترکیبی، سبزیجات خشک و دانه‌های خوراکی؛ برای عطر و طعم آشپزی خانگی.</p>
           <a className="primary" href="#products">دیدن محصولات <span>←</span></a>
-          <div className="hero-note"><b>✳</b> انتخاب دقیق، برای آشپزی روزمره</div>
+          <div className="hero-note">انتخاب دقیق، برای آشپزی روزمره</div>
         </div>
         <div className="hero-art food-art">
           <div className="table-cloth" />
           <div className="jar jar-one"><i>ادویه</i><b>خاتون</b></div>
           <div className="jar jar-two"><i>سبزی خشک</i><b>خاتون</b></div>
           <div className="bowl"><span>عطرِ تازه</span></div>
-          <div className="pepper pepper-one">✦</div>
-          <div className="pepper pepper-two">✳</div>
           <div className="art-caption">MADE WITH CARE · KHATOON <span>۱ / ۳</span></div>
         </div>
       </section>
 
       <section className="trust">
-        <span>✦ ادویه و گیاهان خشک</span>
-        <span>✦ دسته‌بندی روشن و دقیق</span>
-        <span>✦ محصولات منتخب خاتون</span>
+        <span>ادویه و گیاهان خشک</span>
+        <span>دسته‌بندی روشن و دقیق</span>
+        <span>محصولات منتخب خاتون</span>
       </section>
 
       <section id="collections" className="section-head">
@@ -215,7 +238,6 @@ export default function Home() {
           <a href="#products" onClick={() => selectCategory("single-spices")}>دیدن ادویه‌ها <span>←</span></a>
         </div>
         <div className="campaign-visual spices-visual">
-          <i>✺</i>
           <b>عطرِ<br />خوشِ خانه</b>
           <span>ادویهٔ تکی · ترکیبی · چاشنی</span>
         </div>
@@ -230,7 +252,7 @@ export default function Home() {
       </section>
       <section className="catalog-tools">
         <label className="search-box">
-          <span aria-hidden="true">⌕</span>
+          <span aria-hidden="true"><Icon name="search" /></span>
           <input
             type="search"
             value={query}
@@ -303,7 +325,7 @@ export default function Home() {
                   aria-pressed={favorites.includes(product.slug)}
                   className={`heart ${favorites.includes(product.slug) ? "is-favorite" : ""}`}
                 >
-                  {favorites.includes(product.slug) ? "♥" : "♡"}
+                  <Icon name="heart" filled={favorites.includes(product.slug)} />
                 </button>
               </div>
               <div className="product-meta">
@@ -337,7 +359,6 @@ export default function Home() {
       <section className="campaign herb-campaign">
         <div className="herb-visual">
           <span>سبزیِ خشک،<br />عطرِ ماندگار</span>
-          <i>❋</i>
         </div>
         <div>
           <span className="eyebrow">گیاهان معطر برای آشپزی</span>
@@ -353,7 +374,6 @@ export default function Home() {
         <span className="eyebrow">قصهٔ خاتون</span>
         <p>بعضی طعم‌ها، از <em>خانه و دست‌های باحوصله</em> می‌آیند.</p>
         <a href="#collections">محصولات خانگی خاتون <span>←</span></a>
-        <div className="story-flower">✿</div>
       </section>
 
       <footer>
@@ -377,7 +397,7 @@ export default function Home() {
           >
             <div className="drawer-head">
               <h2 id="cart-drawer-title">سبد خرید تو</h2>
-              <button onClick={() => setCartOpen(false)} aria-label="بستن سبد خرید">×</button>
+              <button onClick={() => setCartOpen(false)} aria-label="بستن سبد خرید"><Icon name="close" /></button>
             </div>
             {cartItems.length === 0 ? (
               <p className="cart-empty">سبدت خالیه؛ محصولاتی که قیمت ندارند فعلاً قابل افزودن نیستند.</p>
@@ -410,6 +430,7 @@ export default function Home() {
           </aside>
         </div>
       )}
-    </main>
+      </main>
+    </>
   );
 }

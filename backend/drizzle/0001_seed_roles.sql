@@ -1,4 +1,4 @@
-﻿INSERT INTO roles (name) VALUES ('Customer'), ('Admin'), ('Super Admin') ON CONFLICT (name) DO NOTHING;
+INSERT INTO roles (name) VALUES ('Customer'), ('Admin'), ('Super Admin') ON CONFLICT (name) DO NOTHING;
 INSERT INTO permissions (key) VALUES
 ('products.read'), ('products.create'), ('products.update'), ('products.delete'),
 ('orders.read'), ('orders.update'), ('orders.cancel'), ('orders.refund'),

@@ -1,4 +1,5 @@
-﻿import { NestFactory } from "@nestjs/core";
+﻿import "dotenv/config";
+import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { environmentSchema } from "@khatoon/shared";
 import { AppModule } from "./app.module";
