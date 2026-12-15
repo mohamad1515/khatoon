@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 export default function LoginPage() {
  const router=useRouter(); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [showPassword,setShowPassword]=useState(false);
- async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const data=new FormData(event.currentTarget);try{const response=await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:data.get("email"),password:data.get("password")})});const result=await response.json();if(!response.ok)throw new Error(result.message??"ورود انجام نشد");router.push("/");}catch(e){setError(e instanceof Error?e.message:"اتصال به سرویس برقرار نشد");}finally{setBusy(false);}}
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const data=new FormData(event.currentTarget);try{const response=await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/login`,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:data.get("email"),password:data.get("password")})});const result=await response.json(); if(!response.ok)throw new Error(result.message??"ورود انجام نشد");router.push("/");router.refresh();}catch(e){setError(e instanceof Error?e.message:"اتصال به سرویس برقرار نشد");}finally{setBusy(false);}}
  return (
   <main className="auth-page">
    <Link className="brand" href="/">خاتون<span>.</span></Link>

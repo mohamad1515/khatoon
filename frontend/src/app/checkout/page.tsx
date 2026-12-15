@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
+import { useShopState } from "@/lib/shop-state";
 
 const cartItemSchema = z.object({
   productSlug: z.string(),
@@ -27,6 +28,8 @@ const orderSchema = z.object({
   id: z.string(),
   orderNumber: z.string(),
   subtotalToman: z.number(),
+  discountToman: z.number().optional(),
+  couponCode: z.string().nullable().optional(),
   shippingCostToman: z.number(),
   totalToman: z.number(),
   status: z.string(),
@@ -41,12 +44,15 @@ const paymentStatusLabels: Record<string, string> = {
 };
 
 export default function CheckoutPage() {
+  const { clearCart } = useShopState();
   const [cart, setCart] = useState<z.infer<typeof cartItemSchema>[]>([]);
   const [addresses, setAddresses] = useState<z.infer<typeof addressSchema>[]>([]);
   const [addressId, setAddressId] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [addingAddress, setAddingAddress] = useState(false);
   const [error, setError] = useState("");
+  const [couponCode, setCouponCode] = useState("");
   const [order, setOrder] = useState<z.infer<typeof orderSchema> | null>(null);
 
   useEffect(() => {
@@ -65,6 +71,7 @@ export default function CheckoutPage() {
   async function addAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setAddingAddress(true);
     const form = new FormData(event.currentTarget);
     try {
       const created = await apiRequest("/me/addresses", "POST", addressSchema, {
@@ -81,6 +88,8 @@ export default function CheckoutPage() {
       event.currentTarget.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ثبت آدرس ناموفق بود");
+    } finally {
+      setAddingAddress(false);
     }
   }
 
@@ -92,7 +101,11 @@ export default function CheckoutPage() {
     }
     setSubmitting(true);
     try {
-      const created = await apiRequest("/orders", "POST", orderSchema, { addressId });
+      const created = await apiRequest("/orders", "POST", orderSchema, {
+        addressId,
+        couponCode: couponCode.trim() || undefined,
+      });
+      clearCart();
       setOrder(created);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ثبت سفارش ناموفق بود");
@@ -114,6 +127,9 @@ export default function CheckoutPage() {
           {order.paymentStatus === "unpaid" && <p>درگاه پرداخت آنلاین هنوز فعال نیست؛ این سفارش بدون پرداخت ثبت شده است.</p>}
           <div className="checkout-summary">
             <div className="checkout-item"><span>جمع کالاها</span><b>{order.subtotalToman.toLocaleString("fa-IR")} تومان</b></div>
+            {(order.discountToman ?? 0) > 0 && (
+              <div className="checkout-item"><span>تخفیف {order.couponCode ? `(${order.couponCode})` : ""}</span><b>-{(order.discountToman ?? 0).toLocaleString("fa-IR")} تومان</b></div>
+            )}
             <div className="checkout-item"><span>هزینه ارسال</span><b>{order.shippingCostToman.toLocaleString("fa-IR")} تومان</b></div>
             <div className="checkout-total"><span>مبلغ نهایی</span><b>{order.totalToman.toLocaleString("fa-IR")} تومان</b></div>
           </div>
@@ -144,13 +160,33 @@ export default function CheckoutPage() {
             </div>
           )}
           <form className="address-form" onSubmit={addAddress}>
-            <input name="recipientName" placeholder="نام گیرنده" required minLength={2} />
-            <input name="phone" placeholder="شماره تماس" required minLength={7} />
-            <input name="province" placeholder="استان" required minLength={2} />
-            <input name="city" placeholder="شهر" required minLength={2} />
-            <input name="postalCode" placeholder="کد پستی" required minLength={3} />
-            <textarea name="addressLine" placeholder="آدرس کامل" required minLength={5} />
-            <button className="primary" type="submit">ثبت آدرس جدید</button>
+            <label>
+              نام گیرنده
+              <input name="recipientName" placeholder="نام گیرنده" autoComplete="name" required minLength={2} />
+            </label>
+            <label>
+              شماره تماس
+              <input name="phone" placeholder="شماره تماس" inputMode="tel" autoComplete="tel" required minLength={7} />
+            </label>
+            <label>
+              استان
+              <input name="province" placeholder="استان" autoComplete="address-level1" required minLength={2} />
+            </label>
+            <label>
+              شهر
+              <input name="city" placeholder="شهر" autoComplete="address-level2" required minLength={2} />
+            </label>
+            <label>
+              کد پستی
+              <input name="postalCode" placeholder="کد پستی" inputMode="numeric" autoComplete="postal-code" required minLength={3} />
+            </label>
+            <label className="address-form-wide">
+              آدرس کامل
+              <textarea name="addressLine" placeholder="آدرس کامل" autoComplete="street-address" required minLength={5} />
+            </label>
+            <button className="primary" type="submit" disabled={addingAddress}>
+              {addingAddress ? "در حال ثبت آدرس…" : "ثبت آدرس جدید"}
+            </button>
           </form>
         </section>
 
@@ -164,6 +200,15 @@ export default function CheckoutPage() {
           ))}
           {cart.length === 0 && <p>سبد پایدار خالی است.</p>}
           <div className="checkout-item"><span>جمع کالاها</span><b>{subtotal.toLocaleString("fa-IR")} تومان</b></div>
+          <label className="checkout-coupon">
+            کد تخفیف
+            <input
+              value={couponCode}
+              onChange={(event) => setCouponCode(event.target.value.toUpperCase())}
+              maxLength={40}
+              placeholder="مثلاً KHATOON10"
+            />
+          </label>
           <p>هزینه ارسال در مبلغ نهایی سفارش لحاظ می‌شود.</p>
           <p>درگاه پرداخت آنلاین هنوز فعال نیست؛ با ثبت سفارش، سفارش بدون پرداخت ذخیره می‌شود.</p>
           <button className="checkout-button" type="button" disabled={cart.length === 0 || !addressId || submitting} onClick={submitOrder}>

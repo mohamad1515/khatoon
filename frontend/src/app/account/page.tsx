@@ -109,11 +109,23 @@ export default function AccountPage() {
         </section>
       )}
 
+      {profile && (
+        <section className="account-section">
+          <div className="account-section-head">
+            <h2>علاقه‌مندی‌ها</h2>
+            <Link href="/account/wishlist">مشاهده فهرست علاقه‌مندی‌ها</Link>
+          </div>
+        </section>
+      )}
+
       {profile?.roles?.some((role) => role === "Admin" || role === "Super Admin") && (
         <section className="account-section">
           <div className="admin-row-actions">
             <Link className="primary" href="/admin/catalog">مدیریت کاتالوگ</Link>
             <Link className="admin-secondary" href="/admin/orders">مدیریت سفارش‌ها</Link>
+            <Link className="admin-secondary" href="/admin/users">مدیریت کاربران</Link>
+            <Link className="admin-secondary" href="/admin/reports">گزارش‌ها</Link>
+            <Link className="admin-secondary" href="/admin/coupons">کوپن و تخفیف</Link>
           </div>
         </section>
       )}

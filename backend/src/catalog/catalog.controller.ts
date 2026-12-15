@@ -30,8 +30,8 @@ export class CatalogController {
 
   @Get("products/count")
   @ApiOperation({ summary: "Count published catalog products" })
-  getProductsCount() {
-    return this.catalog.getProductsCount();
+  getProductsCount(@Query() query: unknown) {
+    return this.catalog.getProductsCount(catalogProductsQuerySchema.parse(query));
   }
 
   @Get("admin/catalog/products")

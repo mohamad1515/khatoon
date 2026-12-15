@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useShopState } from "@/lib/shop-state";
 import type { Product } from "@/lib/products";
@@ -9,7 +10,24 @@ const toman = (price: number) => `${price.toLocaleString("fa-IR")} تومان`;
 
 export function ProductCard({ product }: { product: Product }) {
   const { favorites, add, toggleFavorite } = useShopState();
+  const [notice, setNotice] = useState("");
   const isFavorite = favorites.includes(product.slug);
+
+  async function addToCart() {
+    const persisted = await add(product.slug);
+    setNotice(persisted
+      ? `${product.name} به سبد خرید اضافه شد.`
+      : "محصول به سبد موقت اضافه شد؛ برای ذخیره وارد حساب کاربری شوید.");
+  }
+
+  async function updateFavorite() {
+    const persisted = await toggleFavorite(product.slug);
+    setNotice(persisted
+      ? isFavorite
+        ? `${product.name} از علاقه‌مندی‌ها حذف شد.`
+        : `${product.name} به علاقه‌مندی‌ها اضافه شد.`
+      : "تغییر علاقه‌مندی فقط در مرورگر ذخیره شد؛ برای ذخیره وارد حساب کاربری شوید.");
+  }
 
   return (
     <article className="product">
@@ -49,7 +67,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-actions">
         <button
           type="button"
-          onClick={() => toggleFavorite(product.slug)}
+          onClick={() => void updateFavorite()}
           aria-label={`${isFavorite ? "حذف" : "افزودن"} ${product.name} ${isFavorite ? "از" : "به"} علاقه‌مندی‌ها`}
           aria-pressed={isFavorite}
           className={`heart ${isFavorite ? "is-favorite" : ""}`}
@@ -63,7 +81,7 @@ export function ProductCard({ product }: { product: Product }) {
           aria-label={product.priceToman === null ? `قیمت ${product.name} ثبت نشده` : `افزودن ${product.name} به سبد`}
           title={product.priceToman === null ? "تا ثبت قیمت امکان افزودن به سبد نیست" : undefined}
           disabled={product.priceToman === null}
-          onClick={() => add(product.slug)}
+          onClick={() => void addToCart()}
           className="add-to-cart"
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -75,6 +93,7 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         </button>
       </div>
+      {notice && <p className="product-card-notice" role="status" aria-live="polite">{notice}</p>}
     </article>
   );
 }

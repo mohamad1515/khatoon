@@ -35,6 +35,8 @@ export const orders = pgTable("orders", {
   status: varchar("status", { length: 32 }).notNull().default("pending"),
   paymentStatus: varchar("payment_status", { length: 32 }).notNull().default("unpaid"),
   subtotalToman: integer("subtotal_toman").notNull(),
+  discountToman: integer("discount_toman").notNull().default(0),
+  couponCode: varchar("coupon_code", { length: 40 }),
   shippingCostToman: integer("shipping_cost_toman").notNull().default(0),
   totalToman: integer("total_toman").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -77,3 +79,21 @@ export const paymentAttempts = pgTable("payment_attempts", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [check("payment_attempt_amount_nonnegative", sql`${table.amountToman} >= 0`)]);
+
+export const coupons = pgTable("coupons", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  code: varchar("code", { length: 40 }).notNull().unique(),
+  discountType: varchar("discount_type", { length: 16 }).notNull(),
+  discountValue: integer("discount_value").notNull(),
+  minimumSubtotalToman: integer("minimum_subtotal_toman").notNull().default(0),
+  maximumDiscountToman: integer("maximum_discount_toman"),
+  usageLimit: integer("usage_limit"),
+  usedCount: integer("used_count").notNull().default(0),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  check("coupons_values_valid", sql`${table.discountValue} >= 0 and ${table.minimumSubtotalToman} >= 0 and ${table.usedCount} >= 0`),
+]);

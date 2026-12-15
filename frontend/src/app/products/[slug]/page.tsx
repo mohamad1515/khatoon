@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { apiGet } from "@/lib/api";
 import { productsSchema, type Product } from "@/lib/products";
+import { ProductPurchase } from "./product-purchase";
+import { ProductCard } from "@/components/product-card";
 
 const toman = (price: number) => `${price.toLocaleString("fa-IR")} تومان`;
 
@@ -38,6 +40,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
+  let related: Product[] = [];
+  try {
+    const sameCategory = await apiGet(
+      `/products?categorySlug=${encodeURIComponent(product.categorySlug)}&pageSize=5`,
+      productsSchema,
+    );
+    related = sameCategory.filter((item) => item.slug !== product.slug).slice(0, 4);
+  } catch {
+    related = [];
+  }
 
   const details = [
     ["مواد تشکیل‌دهنده", product.ingredients],
@@ -105,8 +117,23 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               ))}
             </dl>
           )}
+          <ProductPurchase slug={product.slug} name={product.name} priceToman={product.priceToman} />
         </section>
       </div>
+      {related.length > 0 && (
+        <section className="related-products">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">محصولات مرتبط</span>
+              <h2>از همین <em>دسته</em></h2>
+            </div>
+            <Link href={`/categories/${product.categorySlug}`}>دیدن دسته</Link>
+          </div>
+          <div className="products">
+            {related.map((item) => <ProductCard key={item.slug} product={item} />)}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

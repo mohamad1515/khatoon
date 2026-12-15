@@ -6,7 +6,7 @@ import type { AppDatabase } from "../db/database";
 import { environmentSchema } from "@khatoon/shared";
 import { catalogProducts } from "../catalog/catalog.schema";
 import { cartItems, carts } from "../cart/cart.schema";
-import { addresses, inventoryItems, orderItems, orders, paymentAttempts, shipments } from "./orders.schema";
+import { addresses, coupons, inventoryItems, orderItems, orders, paymentAttempts, shipments } from "./orders.schema";
 import { users } from "../users/users.schema";
 import { getOrderStatusUpdateError } from "./order-status";
 
@@ -35,7 +35,12 @@ export class OrdersService {
         .limit(1);
       if (!address) throw new NotFoundException("آدرس انتخاب‌شده یافت نشد");
 
-      const [cart] = await tx.select({ id: carts.id }).from(carts).where(eq(carts.userId, userId)).limit(1);
+      const [cart] = await tx
+        .select({ id: carts.id })
+        .from(carts)
+        .where(eq(carts.userId, userId))
+        .limit(1)
+        .for("update");
       if (!cart) throw new BadRequestException("سبد خرید خالی است");
 
       const items = await tx
@@ -88,14 +93,55 @@ export class OrdersService {
 
       const subtotal = snapshots.reduce((sum, item) => sum + item.lineTotalToman, 0);
       const shippingCostToman = environmentSchema.parse(process.env).SHIPPING_COST_TOMAN;
+      let discountToman = 0;
+      let couponCode: string | null = null;
+      if (input.couponCode) {
+        const normalizedCode = input.couponCode.trim().toUpperCase();
+        const [coupon] = await tx
+          .select()
+          .from(coupons)
+          .where(and(eq(coupons.code, normalizedCode), eq(coupons.isActive, true)))
+          .limit(1)
+          .for("update");
+        if (!coupon) throw new BadRequestException("کد تخفیف نامعتبر است");
+        const now = new Date();
+        if (coupon.startsAt && coupon.startsAt > now) throw new BadRequestException("کد تخفیف هنوز فعال نیست");
+        if (coupon.expiresAt && coupon.expiresAt <= now) throw new BadRequestException("کد تخفیف منقضی شده است");
+        if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
+          throw new BadRequestException("ظرفیت استفاده از این کد تخفیف تمام شده است");
+        }
+        if (subtotal < coupon.minimumSubtotalToman) {
+          throw new BadRequestException(`حداقل مبلغ خرید برای این کد تخفیف ${coupon.minimumSubtotalToman.toLocaleString("fa-IR")} تومان است`);
+        }
+        if (coupon.discountType === "percent") {
+          if (coupon.discountValue < 1 || coupon.discountValue > 100) {
+            throw new BadRequestException("کد تخفیف نامعتبر است");
+          }
+          discountToman = Math.floor(subtotal * coupon.discountValue / 100);
+        } else if (coupon.discountType === "fixed") {
+          discountToman = coupon.discountValue;
+        } else {
+          throw new BadRequestException("کد تخفیف نامعتبر است");
+        }
+        if (coupon.maximumDiscountToman !== null) {
+          discountToman = Math.min(discountToman, coupon.maximumDiscountToman);
+        }
+        discountToman = Math.min(discountToman, subtotal);
+        couponCode = normalizedCode;
+        await tx.update(coupons)
+          .set({ usedCount: coupon.usedCount + 1, updatedAt: now })
+          .where(eq(coupons.id, coupon.id));
+      }
       const orderNumber = `KH-${Date.now().toString().slice(-10)}-${Math.floor(Math.random() * 1000).toString().padStart(3, "0")}`;
       const [order] = await tx.insert(orders).values({
         orderNumber,
         userId,
         addressId: address.id,
         subtotalToman: subtotal,
+        discountToman,
+        couponCode,
         shippingCostToman,
-        totalToman: subtotal + shippingCostToman,
+        totalToman: subtotal - discountToman + shippingCostToman,
       }).returning();
       await tx.insert(orderItems).values(snapshots.map((item) => ({ ...item, orderId: order.id })));
       await tx.insert(paymentAttempts).values({

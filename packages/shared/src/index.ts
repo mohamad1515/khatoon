@@ -62,6 +62,7 @@ export const catalogProductsQuerySchema = z.object({
   q: z.string().trim().max(160).optional(),
   categorySlug: z.string().trim().max(120).optional(),
   subcategorySlug: z.string().trim().max(120).optional(),
+  sort: z.enum(["featured", "name", "price-asc", "price-desc"]).default("featured"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(24),
 });
@@ -117,6 +118,7 @@ export const addressInputSchema = z.object({
 });
 export const checkoutInputSchema = z.object({
   addressId: z.uuid(),
+  couponCode: z.string().trim().min(3).max(40).optional(),
 });
 export type AddressInput = z.infer<typeof addressInputSchema>;
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;

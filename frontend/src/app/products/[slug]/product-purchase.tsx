@@ -20,8 +20,10 @@ export function ProductPurchase({
     if (priceToman === null) return;
     setNotice("");
     try {
-      await add(slug);
-      setNotice(`${name} به سبد خرید اضافه شد.`);
+      const persisted = await add(slug);
+      setNotice(persisted
+        ? `${name} به سبد خرید اضافه شد.`
+        : "محصول به سبد موقت اضافه شد؛ برای ذخیره و تکمیل خرید وارد حساب کاربری شوید.");
     } catch {
       setNotice("محصول به سبد موقت اضافه شد؛ برای ذخیره و تکمیل خرید وارد حساب کاربری شوید.");
     }
@@ -30,7 +32,10 @@ export function ProductPurchase({
   async function updateQuantity(delta: number) {
     setNotice("");
     try {
-      await changeQuantity(slug, delta);
+      const persisted = await changeQuantity(slug, delta);
+      setNotice(persisted
+        ? "تعداد محصول به‌روزرسانی شد."
+        : "تغییر تعداد فقط در سبد موقت ذخیره شد؛ برای ذخیره وارد حساب کاربری شوید.");
     } catch {
       setNotice("تغییر تعداد فقط در سبد موقت ذخیره شد؛ برای ذخیره وارد حساب کاربری شوید.");
     }

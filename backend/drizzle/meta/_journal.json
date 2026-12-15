@@ -64,6 +64,13 @@
       "when": 1797251291154,
       "tag": "0008_schema_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797331565835,
+      "tag": "0009_ordinary_agent_brand",
+      "breakpoints": true
     }
   ]
 }

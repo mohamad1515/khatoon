@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products" },
 };
 
-function getPaginationItems(currentPage: number, totalPages: number) {
+function getPaginationItems(currentPage: number, totalPages: number): Array<number | "ellipsis"> {
   const pages = new Set([1, totalPages]);
   for (let page = Math.max(2, currentPage - 1); page <= Math.min(totalPages - 1, currentPage + 1); page += 1) {
     pages.add(page);
@@ -30,15 +30,27 @@ function getPaginationItems(currentPage: number, totalPages: number) {
 export default async function AllProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; sort?: string; q?: string }>;
 }) {
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, sort: sortParam, q: qParam } = await searchParams;
   const page = pageParam === undefined ? 1 : Number(pageParam);
   if (!Number.isSafeInteger(page) || page < 1) redirect("/products");
+  const sort = ["featured", "name", "price-asc", "price-desc"].includes(sortParam ?? "")
+    ? sortParam ?? "featured"
+    : "featured";
+  const q = qParam?.trim().slice(0, 160) ?? "";
+  const catalogParams = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    sort,
+  });
+  if (q) catalogParams.set("q", q);
+  const countParams = new URLSearchParams();
+  if (q) countParams.set("q", q);
 
   const [products, productCount] = await Promise.all([
-    apiGet(`/products?page=${page}&pageSize=${pageSize}`, productsSchema),
-    apiGet("/products/count", z.number().int().nonnegative()),
+    apiGet(`/products?${catalogParams.toString()}`, productsSchema),
+    apiGet(`/products/count${countParams.toString() ? `?${countParams.toString()}` : ""}`, z.number().int().nonnegative()),
   ]);
   const totalPages = Math.ceil(productCount / pageSize);
 
@@ -49,6 +61,14 @@ export default async function AllProductsPage({
   const firstProduct = productCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastProduct = Math.min(page * pageSize, productCount);
   const paginationItems = getPaginationItems(page, totalPages);
+  const pageUrl = (targetPage: number) => {
+    const params = new URLSearchParams();
+    if (targetPage > 1) params.set("page", String(targetPage));
+    if (sort !== "featured") params.set("sort", sort);
+    if (q) params.set("q", q);
+    const query = params.toString();
+    return query ? `/products?${query}` : "/products";
+  };
 
   return (
     <main className="all-products-page">
@@ -65,6 +85,21 @@ export default async function AllProductsPage({
           نمایش {firstProduct.toLocaleString("fa-IR")} تا {lastProduct.toLocaleString("fa-IR")} از {productCount.toLocaleString("fa-IR")} محصول
         </span>
       </header>
+      <form className="listing-sort" method="get" aria-label="مرتب‌سازی محصولات">
+        <label htmlFor="product-search">جستجو</label>
+        <input id="product-search" name="q" type="search" defaultValue={q} maxLength={160} placeholder="نام یا ویژگی محصول" />
+        <label htmlFor="product-sort">مرتب‌سازی</label>
+        <select id="product-sort" name="sort" defaultValue={sort}>
+          <option value="featured">پیش‌فرض</option>
+          <option value="name">نام محصول</option>
+          <option value="price-asc">ارزان‌ترین</option>
+          <option value="price-desc">گران‌ترین</option>
+        </select>
+        <button type="submit" className="admin-secondary">اعمال مرتب‌سازی</button>
+      </form>
+      {q && (
+        <Link className="clear-filters" href="/products">پاک‌کردن جستجو</Link>
+      )}
 
       {products.length > 0 ? (
         <section className="products all-products-grid" aria-label="فهرست محصولات">
@@ -77,7 +112,7 @@ export default async function AllProductsPage({
       {totalPages > 1 && (
         <nav className="listing-pagination" aria-label="صفحه‌بندی محصولات">
           {page > 1 && (
-            <Link href={page === 2 ? "/products" : `/products?page=${page - 1}`} rel="prev">
+            <Link href={pageUrl(page - 1)} rel="prev">
               <span aria-hidden="true">→</span> صفحهٔ قبل
             </Link>
           )}
@@ -86,7 +121,7 @@ export default async function AllProductsPage({
           ) : (
             <Link
               key={item}
-              href={item === 1 ? "/products" : `/products?page=${item}`}
+              href={pageUrl(item)}
               aria-label={`صفحهٔ ${item.toLocaleString("fa-IR")}`}
               aria-current={item === page ? "page" : undefined}
             >
@@ -94,7 +129,7 @@ export default async function AllProductsPage({
             </Link>
           ))}
           {page < totalPages && (
-            <Link href={`/products?page=${page + 1}`} rel="next">
+            <Link href={pageUrl(page + 1)} rel="next">
               صفحهٔ بعد <span aria-hidden="true">←</span>
             </Link>
           )}

@@ -5,5 +5,6 @@ import { HealthController } from "./health.controller";
 import { CatalogModule } from "./catalog/catalog.module";
 import { CartModule } from "./cart/cart.module";
 import { OrdersModule } from "./orders/orders.module";
-@Module({ imports: [DatabaseModule, AuthModule, CatalogModule, CartModule, OrdersModule], controllers: [HealthController] })
+import { AdminModule } from "./admin/admin.module";
+@Module({ imports: [DatabaseModule, AuthModule, CatalogModule, CartModule, OrdersModule, AdminModule], controllers: [HealthController] })
 export class AppModule {}

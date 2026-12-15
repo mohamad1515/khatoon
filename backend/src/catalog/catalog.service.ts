@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, asc, count, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import type {
   CatalogCategoryWrite,
   CatalogProductWrite,
@@ -26,7 +26,7 @@ export class CatalogService {
     }));
   }
 
-  getProducts(query: CatalogProductsQuery = { page: 1, pageSize: 24 }) {
+  getProducts(query: CatalogProductsQuery = { sort: "featured", page: 1, pageSize: 24 }) {
     const filters = [eq(catalogProducts.isPublished, true)];
     if (query.categorySlug) filters.push(eq(catalogCategories.slug, query.categorySlug));
     if (query.subcategorySlug) filters.push(eq(catalogSubcategories.slug, query.subcategorySlug));
@@ -41,6 +41,18 @@ export class CatalogService {
     }
 
     const offset = (query.page - 1) * query.pageSize;
+    const orderBy = query.sort === "name"
+      ? [asc(catalogProducts.name)]
+      : query.sort === "price-asc"
+        ? [asc(catalogProducts.priceToman)]
+        : query.sort === "price-desc"
+          ? [desc(catalogProducts.priceToman)]
+          : [
+              asc(catalogCategories.sortOrder),
+              asc(catalogSubcategories.sortOrder),
+              asc(catalogProducts.sortOrder),
+            ];
+
     return this.db
       .select({
         slug: catalogProducts.slug,
@@ -65,20 +77,35 @@ export class CatalogService {
       .innerJoin(catalogSubcategories, eq(catalogProducts.subcategorySlug, catalogSubcategories.slug))
       .innerJoin(catalogCategories, eq(catalogSubcategories.categorySlug, catalogCategories.slug))
       .where(and(...filters))
-      .orderBy(asc(catalogCategories.sortOrder), asc(catalogSubcategories.sortOrder), asc(catalogProducts.sortOrder))
+      .orderBy(...orderBy)
       .limit(query.pageSize)
       .offset(offset);
   }
 
-  async getProductsCount() {
+  async getProductsCount(query: CatalogProductsQuery = { sort: "featured", page: 1, pageSize: 24 }) {
+    const filters = [eq(catalogProducts.isPublished, true)];
+    if (query.categorySlug) filters.push(eq(catalogCategories.slug, query.categorySlug));
+    if (query.subcategorySlug) filters.push(eq(catalogSubcategories.slug, query.subcategorySlug));
+    if (query.q) {
+      const search = `%${query.q}%`;
+      filters.push(or(
+        ilike(catalogProducts.name, search),
+        ilike(catalogProducts.description, search),
+        ilike(catalogSubcategories.name, search),
+        ilike(catalogCategories.name, search),
+      )!);
+    }
+
     const [result] = await this.db
       .select({ count: count() })
       .from(catalogProducts)
-      .where(eq(catalogProducts.isPublished, true));
+      .innerJoin(catalogSubcategories, eq(catalogProducts.subcategorySlug, catalogSubcategories.slug))
+      .innerJoin(catalogCategories, eq(catalogSubcategories.categorySlug, catalogCategories.slug))
+      .where(and(...filters));
     return result.count;
   }
 
-  getAdminProducts(query: CatalogProductsQuery = { page: 1, pageSize: 100 }) {
+  getAdminProducts(query: CatalogProductsQuery = { sort: "featured", page: 1, pageSize: 100 }) {
     const filters = [sql`true`];
     if (query.categorySlug) filters.push(eq(catalogCategories.slug, query.categorySlug));
     if (query.subcategorySlug) filters.push(eq(catalogSubcategories.slug, query.subcategorySlug));

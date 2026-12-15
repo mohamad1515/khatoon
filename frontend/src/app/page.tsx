@@ -38,7 +38,7 @@ export default function Home() {
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLElement | null>(null);
-  const { cart, add, changeQuantity } = useShopState();
+  const { cart, favorites, add, changeQuantity } = useShopState();
 
   useEffect(() => {
     let active = true;
@@ -112,6 +112,15 @@ export default function Home() {
     };
   }, [cartOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeMenu(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("keydown", closeMenu);
+    return () => document.removeEventListener("keydown", closeMenu);
+  }, [menuOpen]);
+
   const selectedCategory = categories.find((category) => category.slug === activeCategorySlug);
   const filtered = useMemo(() => {
     const searchTerm = query.trim().toLocaleLowerCase();
@@ -164,6 +173,10 @@ export default function Home() {
         </nav>
         <div className="header-actions">
           <a className="account-link" href="/account">حساب کاربری</a>
+          <Link className="wishlist-link" href="/account/wishlist" aria-label={`علاقه‌مندی‌ها، ${favorites.length.toLocaleString("fa-IR")} محصول`}>
+            <span aria-hidden="true">♡</span>
+            <b aria-live="polite">{favorites.length.toLocaleString("fa-IR")}</b>
+          </Link>
           <button
             className="bag"
             aria-expanded={cartOpen}
@@ -207,13 +220,10 @@ export default function Home() {
       </section>
       <section className="collections food-collections">
         {categories.map((category, index) => (
-          <button
+          <Link
             className="collection food-collection"
             style={{ "--tone": category.tone } as CSSProperties}
-            onClick={() => {
-              selectCategory(category.slug);
-              document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
-            }}
+            href={`/categories/${category.slug}`}
             key={category.slug}
           >
             <span>{String(index + 1).padStart(2, "0")} — خاتون</span>
@@ -221,7 +231,7 @@ export default function Home() {
             <small>{category.subcategories.length.toLocaleString("fa-IR")} زیرمجموعه</small>
             <i>↗</i>
             <div className="category-illustration">{category.symbol}</div>
-          </button>
+          </Link>
         ))}
       </section>
 
@@ -230,7 +240,7 @@ export default function Home() {
           <span className="eyebrow">کمپین عطر ادویه</span>
           <h2>یک ذره ادویه،<br /><em>یک دنیا عطر.</em></h2>
           <p>از ادویه‌های تک‌ماده‌ای تا ترکیب‌های مخصوص غذاهای ایرانی و گریل.</p>
-          <a href="#products" onClick={() => selectCategory("single-spices")}>دیدن ادویه‌ها <span>←</span></a>
+          <Link href="/products">دیدن ادویه‌ها <span>←</span></Link>
         </div>
         <div className="campaign-visual spices-visual">
           <b>عطرِ<br />خوشِ خانه</b>
@@ -246,16 +256,24 @@ export default function Home() {
         <Link href="/products">همهٔ محصولات <span>←</span></Link>
       </section>
       <section className="catalog-tools">
-        <label className="search-box">
+        <form
+          className="search-box"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          <label className="visually-hidden" htmlFor="catalog-search">جستجوی محصولات</label>
           <span aria-hidden="true"><Icon name="search" /></span>
           <input
+            id="catalog-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="جستجو در محصولات و زیرمجموعه‌ها…"
-            aria-label="جستجوی محصولات"
           />
-        </label>
+        </form>
         <div className="category-filters" aria-label="دسته‌بندی محصولات">
           <button
             className={!activeCategorySlug ? "selected" : ""}
@@ -296,10 +314,30 @@ export default function Home() {
             ))}
           </div>
         )}
+        {(query.trim() || activeCategorySlug || activeSubcategorySlug) && (
+          <button
+            type="button"
+            className="clear-filters"
+            onClick={() => {
+              setQuery("");
+              setActiveCategorySlug(null);
+              setActiveSubcategorySlug(null);
+            }}
+          >
+            پاک‌کردن فیلترها
+          </button>
+        )}
       </section>
 
       {catalogLoading && <p className="catalog-status" role="status">در حال دریافت کاتالوگ…</p>}
-      {catalogError && <p className="catalog-status form-error" role="alert">{catalogError}</p>}
+      {catalogError && (
+        <div className="catalog-status catalog-error" role="alert">
+          <p>{catalogError}</p>
+          <button type="button" className="admin-secondary" onClick={() => window.location.reload()}>
+            تلاش دوباره
+          </button>
+        </div>
+      )}
       {!catalogLoading && !catalogError && (
         <section className="products">
           {filtered.map((product) => <ProductCard key={product.slug} product={product} />)}
@@ -319,9 +357,9 @@ export default function Home() {
           <span className="eyebrow">گیاهان معطر برای آشپزی</span>
           <h2>طعم‌های آشنا،<br /><em>همیشه در دسترس.</em></h2>
           <p>از نعنا و شوید خشک تا سبزی‌های معطر؛ محصولات را در زیرمجموعهٔ دلخواهت پیدا کن.</p>
-          <a href="#products" onClick={() => selectCategory("dried-vegetables")}>
+          <Link href="/products">
             دیدن سبزیجات خشک <span>←</span>
-          </a>
+          </Link>
         </div>
       </section>
 

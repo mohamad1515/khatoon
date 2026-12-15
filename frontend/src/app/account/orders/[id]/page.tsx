@@ -11,6 +11,8 @@ const orderSchema = z.object({
   status: z.string(),
   paymentStatus: z.string(),
   subtotalToman: z.number(),
+  discountToman: z.number(),
+  couponCode: z.string().nullable(),
   shippingCostToman: z.number(),
   totalToman: z.number(),
   createdAt: z.string(),
@@ -86,6 +88,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
       <section className="account-section checkout-summary">
         <div className="checkout-item"><span>جمع کالاها</span><b>{order.subtotalToman.toLocaleString("fa-IR")} تومان</b></div>
+        {order.discountToman > 0 && (
+          <div className="checkout-item"><span>تخفیف {order.couponCode ? `(${order.couponCode})` : ""}</span><b>-{order.discountToman.toLocaleString("fa-IR")} تومان</b></div>
+        )}
         <div className="checkout-item"><span>ارسال</span><b>{order.shippingCostToman.toLocaleString("fa-IR")} تومان</b></div>
         <div className="checkout-total"><span>جمع کل</span><b>{order.totalToman.toLocaleString("fa-IR")} تومان</b></div>
       </section>
