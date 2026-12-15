@@ -256,24 +256,41 @@ export default function Home() {
         <Link href="/products">همهٔ محصولات <span>←</span></Link>
       </section>
       <section className="catalog-tools">
-        <form
-          className="search-box"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
-          }}
-        >
-          <label className="visually-hidden" htmlFor="catalog-search">جستجوی محصولات</label>
-          <span aria-hidden="true"><Icon name="search" /></span>
-          <input
-            id="catalog-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="جستجو در محصولات و زیرمجموعه‌ها…"
-          />
-        </form>
+        <div className="search-field">
+          <form
+            className="search-box"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            <label className="visually-hidden" htmlFor="catalog-search">جستجوی محصولات</label>
+            <span aria-hidden="true"><Icon name="search" /></span>
+            <input
+              id="catalog-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="جستجو در محصولات و زیرمجموعه‌ها…"
+            />
+          </form>
+          {query.trim() && filtered.length > 0 && (
+            <div className="search-suggestions">
+              <p>پیشنهادهای مرتبط</p>
+              <ul>
+                {filtered.slice(0, 4).map((product) => (
+                  <li key={product.slug}>
+                    <Link href={`/products/${product.slug}`}>
+                      <span>{product.name}</span>
+                      <small>{product.categoryName}</small>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
         <div className="category-filters" aria-label="دسته‌بندی محصولات">
           <button
             className={!activeCategorySlug ? "selected" : ""}

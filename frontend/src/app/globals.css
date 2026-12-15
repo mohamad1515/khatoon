@@ -711,6 +711,13 @@ main {
   margin-top: var(--space-6);
 }
 
+.search-field {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
 .search-box {
   min-height: var(--input-height);
   display: flex;
@@ -743,6 +750,54 @@ main {
   background: transparent;
   color: var(--color-foreground);
   font-size: 14px;
+}
+
+.search-suggestions {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-suggestions > p {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.search-suggestions ul {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  list-style: none;
+}
+
+.search-suggestions li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.search-suggestions a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--space-2);
+  font-size: 13px;
+}
+
+.search-suggestions a span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-suggestions a small {
+  flex: 0 1 auto;
+  color: var(--color-muted);
+  font-size: 11px;
+  text-align: start;
 }
 
 .category-filters,

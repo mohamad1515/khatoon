@@ -2,9 +2,13 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { userProfileSchema } from "@khatoon/shared";
+import { apiRequest } from "@/lib/api";
+import { z } from "zod";
+
 export default function RegisterPage() {
  const router=useRouter(); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const [showPassword,setShowPassword]=useState(false);
- async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const data=new FormData(event.currentTarget);try{const response=await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/register`,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({fullName:data.get("name"),email:data.get("email"),password:data.get("password")})});const result=await response.json(); if(!response.ok)throw new Error(result.message??"ثبت‌نام انجام نشد");router.push("/");router.refresh();}catch(e){setError(e instanceof Error?e.message:"اتصال به سرویس برقرار نشد");}finally{setBusy(false);}}
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const data=new FormData(event.currentTarget);try{await apiRequest("/auth/register","POST",z.object({user:userProfileSchema}),{fullName:data.get("name"),email:data.get("email"),password:data.get("password")});router.push("/");router.refresh();}catch(e){setError(e instanceof Error?e.message:"اتصال به سرویس برقرار نشد");}finally{setBusy(false);}}
  return (
   <main className="auth-page">
    <Link className="brand" href="/">خاتون<span>.</span></Link>
