@@ -13,4 +13,6 @@
 5. `pnpm dev`
 6. فروشگاه: `http://localhost:3000`، سلامت API: `http://localhost:4000/api/v1/health`، مستندات API: `http://localhost:4000/api/docs`.
 
+برنامهٔ API و migrationها فایل `.env` را هم در پوشهٔ `backend` و هم در ریشهٔ مخزن پیدا می‌کنند.
+
 برای تولید migration از `pnpm db:generate` استفاده کنید. اگر Docker در دسترس نیست، صفحه و API سلامت بالا می‌آیند، اما عملیات داده‌ای کار نخواهند کرد.
