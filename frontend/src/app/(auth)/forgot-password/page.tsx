@@ -39,11 +39,11 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <p role="status">اگر حسابی با این ایمیل وجود داشته باشد، دستور بازیابی برای آن آماده می‌شود.</p>
         ) : (
-          <form onSubmit={submit}>
+          <form onSubmit={submit} aria-busy={busy}>
             <label htmlFor="email">ایمیل</label>
             <input id="email" name="email" type="email" required autoComplete="email" />
             {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="primary" type="submit" disabled={busy}>{busy ? "در حال بررسی…" : "درخواست بازیابی"}</button>
+            <button className="primary" type="submit" aria-busy={busy} disabled={busy}>{busy ? "در حال بررسی…" : "درخواست بازیابی"}</button>
           </form>
         )}
         <div className="auth-bottom"><Link href="/login">بازگشت به ورود</Link></div>

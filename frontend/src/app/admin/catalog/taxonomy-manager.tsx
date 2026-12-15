@@ -8,6 +8,7 @@ import {
 } from "@khatoon/shared";
 import { z } from "zod";
 import { apiRequest } from "@/lib/api";
+import { PageState } from "@/components/page-state";
 
 const mutationResultSchema = z.object({ slug: z.string() });
 type Subcategory = CatalogCategory["subcategories"][number] & { categorySlug: string };
@@ -206,7 +207,9 @@ export function TaxonomyManager({
         </form>
       </div>
 
-      {categories.length === 0 ? <p>دسته‌بندی‌ای برای نمایش وجود ندارد.</p> : (
+      {categories.length === 0 ? (
+        <PageState kind="empty" title="هنوز دسته‌بندی‌ای ثبت نشده" description="برای ساخت زیر‌دسته، ابتدا یک دسته‌بندی اضافه کن." />
+      ) : (
         <div className="admin-taxonomy-list">
           {categories.map((category) => (
             <article key={category.slug}>
@@ -217,8 +220,10 @@ export function TaxonomyManager({
                   <small>{category.slug}</small>
                 </div>
                 <div className="admin-row-actions">
-                  <button className="admin-secondary" type="button" onClick={() => setEditingCategory(category)}>ویرایش</button>
-                  <button className="admin-danger" type="button" disabled={deletingSlug === category.slug} onClick={() => deleteTaxonomyItem("categories", category.slug, category.name)}>حذف</button>
+                  <button className="admin-secondary" type="button" disabled={deletingSlug !== "" || categoryBusy || subcategoryBusy} onClick={() => setEditingCategory(category)}>ویرایش</button>
+                  <button className="admin-danger" type="button" aria-busy={deletingSlug === category.slug} disabled={deletingSlug !== "" || categoryBusy || subcategoryBusy} onClick={() => deleteTaxonomyItem("categories", category.slug, category.name)}>
+                    {deletingSlug === category.slug ? "در حال حذف…" : "حذف"}
+                  </button>
                 </div>
               </div>
               {category.subcategories.length > 0 ? (
@@ -227,8 +232,10 @@ export function TaxonomyManager({
                     <li key={subcategory.slug}>
                       <span>{subcategory.name} <small>{subcategory.slug}</small></span>
                       <div className="admin-row-actions">
-                        <button className="admin-secondary" type="button" onClick={() => setEditingSubcategory(subcategory)}>ویرایش</button>
-                        <button className="admin-danger" type="button" disabled={deletingSlug === subcategory.slug} onClick={() => deleteTaxonomyItem("subcategories", subcategory.slug, subcategory.name)}>حذف</button>
+                        <button className="admin-secondary" type="button" disabled={deletingSlug !== "" || categoryBusy || subcategoryBusy} onClick={() => setEditingSubcategory(subcategory)}>ویرایش</button>
+                        <button className="admin-danger" type="button" aria-busy={deletingSlug === subcategory.slug} disabled={deletingSlug !== "" || categoryBusy || subcategoryBusy} onClick={() => deleteTaxonomyItem("subcategories", subcategory.slug, subcategory.name)}>
+                          {deletingSlug === subcategory.slug ? "در حال حذف…" : "حذف"}
+                        </button>
                       </div>
                     </li>
                   ))}

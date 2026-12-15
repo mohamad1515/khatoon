@@ -1,4 +1,5 @@
 ﻿import type { Metadata, Viewport } from "next";
+import "./tokens.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "خاتون | طعم خوبِ خانه", template: "%s | خاتون" },
@@ -10,8 +11,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf5" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f2922" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F2E9" },
+    { media: "(prefers-color-scheme: dark)", color: "#263D32" },
   ],
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

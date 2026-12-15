@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { apiGet } from "@/lib/api";
+import { PageState } from "@/components/page-state";
 
 const orderSchema = z.object({
   id: z.string(),
@@ -40,20 +41,64 @@ const statusLabels: Record<string, string> = {
   cancelled: "لغو شده",
 };
 
+function fetchOrder(id: string) {
+  return apiGet(`/me/orders/${encodeURIComponent(id)}`, orderSchema);
+}
+
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const [order, setOrder] = useState<z.infer<typeof orderSchema> | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  async function loadOrder() {
+    setLoading(true);
+    setError("");
+    try {
+      const { id } = await params;
+      setOrder(await fetchOrder(id));
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "سفارش قابل دریافت نیست");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    params.then(({ id }) =>
-      apiGet(`/me/orders/${encodeURIComponent(id)}`, orderSchema)
-        .then(setOrder)
-        .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "سفارش قابل دریافت نیست")),
-    );
+    let active = true;
+    params.then(({ id }) => fetchOrder(id)).then((result) => {
+      if (active) setOrder(result);
+    }).catch((cause: unknown) => {
+      if (active) setError(cause instanceof Error ? cause.message : "سفارش قابل دریافت نیست");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [params]);
 
-  if (error) return <main className="account-page"><p className="form-error" role="alert">{error}</p></main>;
-  if (!order) return <main className="account-page"><p role="status">در حال دریافت سفارش…</p></main>;
+  if (loading) {
+    return (
+      <main className="account-page">
+        <Link className="back-link" href="/account">← بازگشت به سفارش‌ها</Link>
+        <h1>جزئیات سفارش</h1>
+        <PageState kind="loading" title="در حال دریافت سفارش" />
+      </main>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <main className="account-page">
+        <Link className="back-link" href="/account">← بازگشت به سفارش‌ها</Link>
+        <h1>جزئیات سفارش</h1>
+        <PageState kind="error" title="سفارش در دسترس نیست" description={error || "اطلاعات سفارش دریافت نشد."}>
+          <button className="primary" type="button" onClick={() => void loadOrder()}>تلاش دوباره</button>
+        </PageState>
+      </main>
+    );
+  }
 
   return (
     <main className="account-page">
@@ -64,7 +109,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
       <section className="account-section">
         <h2>اقلام</h2>
-        <div className="account-orders">
+        {order.items.length === 0 ? (
+          <PageState kind="empty" title="این سفارش کالایی ندارد" />
+        ) : <div className="account-orders">
           {order.items.map((item) => (
             <article key={item.productSlug}>
               <div>
@@ -75,7 +122,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               <b>{item.lineTotalToman.toLocaleString("fa-IR")} تومان</b>
             </article>
           ))}
-        </div>
+        </div>}
       </section>
 
       {order.shipment && (

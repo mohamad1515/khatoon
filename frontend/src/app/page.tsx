@@ -6,6 +6,7 @@ import { apiGet } from "@/lib/api";
 import { useShopState } from "@/lib/shop-state";
 import { categoriesSchema, productsSchema, type Product, type CatalogCategory } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
+import { StoreShell } from "@/components/store-shell";
 
 type PricedProduct = Product & { priceToman: number };
 
@@ -36,9 +37,8 @@ export default function Home() {
   const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(null);
   const [activeSubcategorySlug, setActiveSubcategorySlug] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLElement | null>(null);
-  const { cart, favorites, add, changeQuantity } = useShopState();
+  const { cart, add, changeQuantity } = useShopState();
 
   useEffect(() => {
     let active = true;
@@ -112,15 +112,6 @@ export default function Home() {
     };
   }, [cartOpen]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    function closeMenu(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    document.addEventListener("keydown", closeMenu);
-    return () => document.removeEventListener("keydown", closeMenu);
-  }, [menuOpen]);
-
   const selectedCategory = categories.find((category) => category.slug === activeCategorySlug);
   const filtered = useMemo(() => {
     const searchTerm = query.trim().toLocaleLowerCase();
@@ -140,7 +131,6 @@ export default function Home() {
   const cartItems = products.filter(
     (product): product is PricedProduct => product.priceToman !== null && (cart[product.slug] ?? 0) > 0,
   );
-  const count = cartItems.reduce((sum, product) => sum + cart[product.slug], 0);
   const total = cartItems.reduce((sum, product) => sum + product.priceToman * cart[product.slug], 0);
 
   function selectCategory(categorySlug: string | null) {
@@ -149,45 +139,8 @@ export default function Home() {
   }
 
   return (
-    <>
-      <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
-      <main id="main-content">
-      <div className="announcement">
-        ادویه‌های تازه و سبزیجات خشک خاتون — عطر و طعم برای آشپزی هر روز
-      </div>
-      <header className="topbar">
-        <a className="brand" href="#home">خاتون<span>.</span></a>
-        <button
-          className="mobile-menu-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          aria-label={menuOpen ? "بستن منو" : "بازکردن منو"}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <Icon name="close" /> : <span aria-hidden="true" />}
-        </button>
-        <nav id="primary-navigation" className={menuOpen ? "is-open" : ""}>
-          <a href="#collections" onClick={() => setMenuOpen(false)}>دسته‌بندی‌ها</a>
-          <Link href="/products" onClick={() => setMenuOpen(false)}>محصولات</Link>
-          <a href="#story" onClick={() => setMenuOpen(false)}>قصهٔ خاتون</a>
-        </nav>
-        <div className="header-actions">
-          <a className="account-link" href="/account">حساب کاربری</a>
-          <Link className="wishlist-link" href="/account/wishlist" aria-label={`علاقه‌مندی‌ها، ${favorites.length.toLocaleString("fa-IR")} محصول`}>
-            <span aria-hidden="true">♡</span>
-            <b aria-live="polite">{favorites.length.toLocaleString("fa-IR")}</b>
-          </Link>
-          <button
-            className="bag"
-            aria-expanded={cartOpen}
-            aria-controls={cartOpen ? "cart-drawer" : undefined}
-            onClick={() => setCartOpen(true)}
-          >
-            سبد خرید <span aria-live="polite">{count.toLocaleString("fa-IR")}</span>
-          </button>
-        </div>
-      </header>
-
+    <StoreShell onCartOpen={() => setCartOpen(true)} cartOpen={cartOpen}>
+      <main>
       <section id="home" className="hero food-hero">
         <div className="hero-copy">
           <span className="eyebrow">از آشپزخانهٔ خاتون</span>
@@ -386,13 +339,6 @@ export default function Home() {
         <a href="#collections">محصولات خانگی خاتون <span>←</span></a>
       </section>
 
-      <footer>
-        <a className="brand" href="#home">خاتون<span>.</span></a>
-        <span>طعم خوبِ خانه، برای هر روز</span>
-        <a href="/login">حساب کاربری</a>
-        <span>© خاتون ۱۴۰۵</span>
-      </footer>
-
       {cartOpen && (
         <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
           <aside
@@ -441,6 +387,6 @@ export default function Home() {
         </div>
       )}
       </main>
-    </>
+    </StoreShell>
   );
 }

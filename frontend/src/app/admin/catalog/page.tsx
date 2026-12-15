@@ -6,6 +6,7 @@ import { catalogProductSchema, catalogProductWriteSchema } from "@khatoon/shared
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
 import { categoriesSchema } from "@/lib/products";
+import { PageState } from "@/components/page-state";
 import { TaxonomyManager } from "./taxonomy-manager";
 
 const adminProductSchema = catalogProductSchema.extend({
@@ -27,37 +28,65 @@ function getCatalogLoadError(cause: unknown): string {
   return cause.message;
 }
 
+function fetchCatalogData() {
+  return Promise.all([
+    apiGet("/categories", categoriesSchema),
+    apiGet("/admin/catalog/products?page=1&pageSize=100", adminProductsSchema),
+  ]);
+}
+
 export default function AdminCatalogPage() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deletingSlug, setDeletingSlug] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      apiGet("/categories", categoriesSchema),
-      apiGet("/admin/catalog/products?page=1&pageSize=100", adminProductsSchema),
-    ]).then(([nextCategories, nextProducts]) => {
-      if (!active) return;
+  function loadCatalog() {
+    setLoading(true);
+    setError("");
+    setLoadFailed(false);
+    setAccessDenied(false);
+    fetchCatalogData().then(([nextCategories, nextProducts]) => {
+      setError("");
+      setLoadFailed(false);
+      setAccessDenied(false);
       setCategories(nextCategories);
       setProducts(nextProducts);
     }).catch((cause: unknown) => {
+      setError(getCatalogLoadError(cause));
+      setLoadFailed(true);
+      if (cause instanceof Error && (cause.message.includes("(401)") || cause.message.includes("(403)"))) {
+        setAccessDenied(true);
+      }
+    }).finally(() => {
+      setLoading(false);
+    });
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetchCatalogData().then(([nextCategories, nextProducts]) => {
+      if (!active) return;
+      setCategories(nextCategories);
+      setProducts(nextProducts);
+      setLoadFailed(false);
+    }).catch((cause: unknown) => {
       if (!active) return;
       setError(getCatalogLoadError(cause));
+      setLoadFailed(true);
       if (cause instanceof Error && (cause.message.includes("(401)") || cause.message.includes("(403)"))) {
         setAccessDenied(true);
       }
     }).finally(() => {
       if (active) setLoading(false);
     });
-
     return () => {
       active = false;
     };
@@ -159,7 +188,22 @@ export default function AdminCatalogPage() {
       <main className="admin-page">
         <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
         <h1>مدیریت کاتالوگ</h1>
-        <p className="form-error" role="alert">{error}</p>
+        <PageState kind="error" title="دسترسی به کاتالوگ ممکن نیست" description={error}>
+          <Link className="admin-secondary" href="/login">ورود به حساب مدیر</Link>
+        </PageState>
+      </main>
+    );
+  }
+
+  if (!loading && loadFailed) {
+    return (
+      <main className="admin-page">
+        <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
+        <span className="eyebrow">مدیریت فروشگاه</span>
+        <h1>کاتالوگ محصولات</h1>
+        <PageState kind="error" title="کاتالوگ در دسترس نیست" description={error}>
+          <button className="primary" type="button" onClick={loadCatalog}>تلاش دوباره</button>
+        </PageState>
       </main>
     );
   }
@@ -174,7 +218,7 @@ export default function AdminCatalogPage() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
 
-      <section className="admin-panel">
+      <section className="admin-panel" id="catalog-product-form">
         <h2>{editingProduct ? `ویرایش ${editingProduct.name}` : "افزودن محصول"}</h2>
         <form className="admin-product-form" key={editingProduct?.slug ?? "new-product"} onSubmit={saveProduct}>
           <label>
@@ -187,7 +231,7 @@ export default function AdminCatalogPage() {
           </label>
           <label>
             زیر‌دسته
-            <select name="subcategorySlug" required defaultValue={editingProduct?.subcategorySlug ?? ""}>
+            <select name="subcategorySlug" required disabled={loading || categories.length === 0} defaultValue={editingProduct?.subcategorySlug ?? ""}>
               <option value="" disabled>انتخاب کنید</option>
               {categories.map((category) => (
                 <optgroup key={category.slug} label={category.name}>
@@ -233,7 +277,7 @@ export default function AdminCatalogPage() {
             نمایش در فروشگاه
           </label>
           <div className="admin-form-actions admin-field-wide">
-            <button className="primary" type="submit" disabled={saving}>
+            <button className="primary" type="submit" aria-busy={saving} disabled={saving || loading || categories.length === 0}>
               {saving ? "در حال ذخیره…" : editingProduct ? "ذخیرهٔ تغییرات" : "افزودن محصول"}
             </button>
             {editingProduct && (
@@ -253,8 +297,16 @@ export default function AdminCatalogPage() {
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="نام یا شناسهٔ محصول" />
           </label>
         </div>
-        {loading ? <p role="status">در حال دریافت محصولات…</p> : visibleProducts.length === 0 ? (
-          <p>محصولی برای نمایش پیدا نشد.</p>
+        {loading ? <PageState kind="loading" title="در حال دریافت کاتالوگ" /> : visibleProducts.length === 0 ? (
+          <PageState
+            kind="empty"
+            title={search ? "محصولی با این جستجو پیدا نشد" : "هنوز محصولی ثبت نشده"}
+            description={search ? "نام یا شناسهٔ دیگری را جستجو کن." : "با فرم بالا اولین محصول را به کاتالوگ اضافه کن."}
+          >
+            {search
+              ? <button className="admin-secondary" type="button" onClick={() => setSearch("")}>پاک‌کردن جستجو</button>
+              : <a className="primary" href="#catalog-product-form">افزودن محصول</a>}
+          </PageState>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-products-table">
@@ -284,7 +336,7 @@ export default function AdminCatalogPage() {
         )}
       </section>
 
-      <TaxonomyManager categories={categories} refreshCategories={refreshCategories} />
+      {!loading && !loadFailed && <TaxonomyManager categories={categories} refreshCategories={refreshCategories} />}
     </main>
   );
 }

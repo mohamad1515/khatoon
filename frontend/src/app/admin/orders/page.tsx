@@ -5,6 +5,7 @@ import Link from "next/link";
 import { orderStatusUpdateSchema } from "@khatoon/shared";
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
+import { PageState } from "@/components/page-state";
 
 const orderSchema = z.object({
   id: z.string(),
@@ -67,32 +68,55 @@ function getLoadError(cause: unknown): string {
   return cause.message;
 }
 
+function fetchOrders() {
+  return apiGet("/admin/orders", ordersSchema);
+}
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
   const [savingOrderId, setSavingOrderId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  function loadOrders() {
+    setLoading(true);
+    setError("");
+    setLoadFailed(false);
+    setAccessDenied(false);
+    fetchOrders().then((result) => {
+      setOrders(result);
+      setError("");
+      setLoadFailed(false);
+      setAccessDenied(false);
+    }).catch((cause: unknown) => {
+      setError(getLoadError(cause));
+      setLoadFailed(true);
+      if (cause instanceof Error && (cause.message.includes("(401)") || cause.message.includes("(403)"))) {
+        setAccessDenied(true);
+      }
+    }).finally(() => {
+      setLoading(false);
+    });
+  }
+
   useEffect(() => {
     let active = true;
-    apiGet("/admin/orders", ordersSchema)
-      .then((result) => {
-        if (active) setOrders(result);
-      })
-      .catch((cause: unknown) => {
-        if (!active) return;
-        setError(getLoadError(cause));
-        if (cause instanceof Error && (cause.message.includes("(401)") || cause.message.includes("(403)"))) {
-          setAccessDenied(true);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
+    fetchOrders().then((result) => {
+      if (active) setOrders(result);
+    }).catch((cause: unknown) => {
+      if (!active) return;
+      setError(getLoadError(cause));
+      setLoadFailed(true);
+      if (cause instanceof Error && (cause.message.includes("(401)") || cause.message.includes("(403)"))) {
+        setAccessDenied(true);
+      }
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
     return () => {
       active = false;
     };
@@ -155,7 +179,9 @@ export default function AdminOrdersPage() {
       <main className="admin-page">
         <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
         <h1>مدیریت سفارش‌ها</h1>
-        <p className="form-error" role="alert">{error}</p>
+        <PageState kind="error" title="دسترسی به سفارش‌ها ممکن نیست" description={error}>
+          <Link className="admin-secondary" href="/login">ورود به حساب مدیر</Link>
+        </PageState>
       </main>
     );
   }
@@ -167,7 +193,7 @@ export default function AdminOrdersPage() {
       <h1>مدیریت سفارش‌ها</h1>
       <p>تغییر وضعیت‌ها با قواعد مجاز سفارش انجام می‌شود؛ ارسال پس از تأیید پرداخت و لغو سفارش پرداخت‌شده پس از بازپرداخت ممکن است.</p>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && !loadFailed && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
 
       <section className="admin-panel">
@@ -183,12 +209,24 @@ export default function AdminOrdersPage() {
             />
           </label>
         </div>
-        {loading ? <p role="status">در حال دریافت سفارش‌ها…</p> : visibleOrders.length === 0 ? (
-          <p>{orders.length ? "سفارشی با این جستجو پیدا نشد." : "هنوز سفارشی ثبت نشده است."}</p>
+        {loading ? <PageState kind="loading" title="در حال دریافت سفارش‌ها" /> : loadFailed ? (
+          <PageState kind="error" title="سفارش‌ها در دسترس نیستند" description={error}>
+            <button className="primary" type="button" onClick={loadOrders}>تلاش دوباره</button>
+          </PageState>
+        ) : visibleOrders.length === 0 ? (
+          <PageState
+            kind="empty"
+            title={orders.length ? "سفارشی با این جستجو پیدا نشد" : "هنوز سفارشی ثبت نشده"}
+            description={orders.length ? "شمارهٔ سفارش، نام یا ایمیل دیگری را جستجو کن." : "سفارش‌های مشتریان بعد از ثبت در این بخش نمایش داده می‌شوند."}
+          >
+            {orders.length
+              ? <button className="admin-secondary" type="button" onClick={() => setSearch("")}>پاک‌کردن جستجو</button>
+              : <Link className="admin-secondary" href="/admin/catalog">رفتن به کاتالوگ</Link>}
+          </PageState>
         ) : (
           <div className="admin-orders-list">
             {visibleOrders.map((order) => (
-              <article className="admin-order-card" key={order.id}>
+              <article className="admin-order-card" key={order.id} aria-busy={savingOrderId === order.id}>
                 <div className="admin-order-heading">
                   <h2>{order.orderNumber}</h2>
                   <span>{statusLabels[order.status]} · {paymentLabels[order.paymentStatus]}</span>

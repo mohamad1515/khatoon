@@ -4,19 +4,21 @@ import { notFound } from "next/navigation";
 import { apiGet } from "@/lib/api";
 import { categoriesSchema, productsSchema, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
+import { PageState } from "@/components/page-state";
 
 async function getCategory(slug: string) {
-  try {
-    const categories = await apiGet("/categories", categoriesSchema);
-    return categories.find((category) => category.slug === slug) ?? null;
-  } catch {
-    return null;
-  }
+  const categories = await apiGet("/categories", categoriesSchema);
+  return categories.find((category) => category.slug === slug) ?? null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const category = await getCategory(slug);
+  let category;
+  try {
+    category = await getCategory(slug);
+  } catch {
+    return { title: "دسته در دسترس نیست", robots: { index: false, follow: false } };
+  }
   if (!category) return { title: "دسته پیدا نشد", robots: { index: false, follow: false } };
   return {
     title: category.name,
@@ -34,7 +36,24 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
   const { subcategory: subcategoryParam, sort: sortParam, q: qParam } = await searchParams;
-  const category = await getCategory(slug);
+  let category;
+  try {
+    category = await getCategory(slug);
+  } catch {
+    return (
+      <main className="product-detail">
+        <h1>دسته‌بندی در دسترس نیست</h1>
+        <PageState
+          kind="error"
+          title="دریافت دسته‌بندی ناموفق بود"
+          description="اتصال سرویس را بررسی کن و دوباره تلاش کن."
+        >
+          <a className="admin-secondary" href={`/categories/${encodeURIComponent(slug)}`}>تلاش دوباره</a>
+          <Link className="primary" href="/products">دیدن همهٔ محصولات</Link>
+        </PageState>
+      </main>
+    );
+  }
   if (!category) notFound();
   const subcategory = category.subcategories.find((item) => item.slug === subcategoryParam);
   const sort = ["featured", "name", "price-asc", "price-desc"].includes(sortParam ?? "")
@@ -43,6 +62,7 @@ export default async function CategoryPage({
   const q = qParam?.trim().slice(0, 160) ?? "";
 
   let products: Product[] = [];
+  let productsError = false;
   try {
     const params = new URLSearchParams({
       categorySlug: category.slug,
@@ -53,7 +73,7 @@ export default async function CategoryPage({
     if (q) params.set("q", q);
     products = await apiGet(`/products?${params.toString()}`, productsSchema);
   } catch {
-    products = [];
+    productsError = true;
   }
 
   return (
@@ -100,15 +120,27 @@ export default async function CategoryPage({
         </Link>
       )}
 
-      {products.length > 0 ? (
+      {productsError ? (
+        <PageState
+          kind="error"
+          title="محصولات این دسته در دسترس نیستند"
+          description="اطلاعات دسته‌بندی دریافت شد، اما دریافت محصولات ناموفق بود."
+        >
+          <a className="admin-secondary" href={`/categories/${encodeURIComponent(category.slug)}`}>تلاش دوباره</a>
+          <Link className="primary" href="/products">دیدن همهٔ محصولات</Link>
+        </PageState>
+      ) : products.length > 0 ? (
         <div className="products all-products-grid" aria-label={`محصولات ${category.name}`}>
           {products.map((product) => <ProductCard key={product.slug} product={product} />)}
         </div>
       ) : (
-        <div className="empty-wishlist" role="status">
-          <p>محصولی مطابق این دسته یا زیرمجموعه یافت نشد.</p>
+        <PageState
+          kind="empty"
+          title="محصولی پیدا نشد"
+          description="در این دسته یا زیرمجموعه، محصولی مطابق جستجو و فیلترها وجود ندارد."
+        >
           <Link className="primary" href={`/categories/${category.slug}`}>پاک‌کردن فیلترها</Link>
-        </div>
+        </PageState>
       )}
     </main>
   );

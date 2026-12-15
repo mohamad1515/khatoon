@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
 import { useShopState } from "@/lib/shop-state";
+import { PageState } from "@/components/page-state";
 
 const cartItemSchema = z.object({
   productSlug: z.string(),
@@ -49,27 +50,39 @@ export default function CheckoutPage() {
   const [addresses, setAddresses] = useState<z.infer<typeof addressSchema>[]>([]);
   const [addressId, setAddressId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [addingAddress, setAddingAddress] = useState(false);
   const [error, setError] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [order, setOrder] = useState<z.infer<typeof orderSchema> | null>(null);
 
-  useEffect(() => {
-    Promise.all([
-      apiGet("/cart", z.array(cartItemSchema)),
-      apiGet("/me/addresses", z.array(addressSchema)),
-    ]).then(([nextCart, nextAddresses]) => {
+  const loadCheckout = useCallback(async () => {
+    try {
+      const [nextCart, nextAddresses] = await Promise.all([
+        apiGet("/cart", z.array(cartItemSchema)),
+        apiGet("/me/addresses", z.array(addressSchema)),
+      ]);
+      setError("");
+      setLoadFailed(false);
       setCart(nextCart);
       setAddresses(nextAddresses);
       setAddressId(nextAddresses.find((item) => item.isDefault)?.id ?? nextAddresses[0]?.id ?? "");
-    }).catch((cause: unknown) => {
+    } catch (cause) {
       setError(cause instanceof Error ? cause.message : "عدم دسترسی به حساب کاربری");
-    }).finally(() => setLoading(false));
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadCheckout();
+  }, [loadCheckout]);
 
   async function addAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setError("");
     setAddingAddress(true);
     const form = new FormData(event.currentTarget);
@@ -85,7 +98,7 @@ export default function CheckoutPage() {
       });
       setAddresses((current) => [...current, created]);
       setAddressId(created.id);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ثبت آدرس ناموفق بود");
     } finally {
@@ -116,7 +129,26 @@ export default function CheckoutPage() {
 
   const subtotal = cart.reduce((sum, item) => sum + (item.priceToman ?? 0) * item.quantity, 0);
 
-  if (loading) return <main className="checkout-page"><p role="status">در حال آماده‌سازی checkout…</p></main>;
+  if (loading) {
+    return (
+      <main className="checkout-page">
+        <h1>تکمیل خرید</h1>
+        <PageState kind="loading" title="در حال آماده‌سازی خرید" description="سبد و نشانی‌های تحویل در حال دریافت هستند." />
+      </main>
+    );
+  }
+  if (loadFailed) {
+    return (
+      <main className="checkout-page">
+        <Link className="back-link" href="/">← بازگشت به فروشگاه</Link>
+        <h1>تکمیل خرید</h1>
+        <PageState kind="error" title="اطلاعات خرید در دسترس نیست" description={error}>
+          <button className="primary" type="button" onClick={() => { setLoading(true); void loadCheckout(); }}>تلاش دوباره</button>
+          <Link className="admin-secondary" href="/account">رفتن به حساب کاربری</Link>
+        </PageState>
+      </main>
+    );
+  }
   if (order) {
     return (
       <main className="checkout-page">
@@ -133,9 +165,22 @@ export default function CheckoutPage() {
             <div className="checkout-item"><span>هزینه ارسال</span><b>{order.shippingCostToman.toLocaleString("fa-IR")} تومان</b></div>
             <div className="checkout-total"><span>مبلغ نهایی</span><b>{order.totalToman.toLocaleString("fa-IR")} تومان</b></div>
           </div>
-          <Link className="primary" href={`/account/orders/${order.id}`}>مشاهده جزئیات سفارش</Link>
-          <Link className="primary" href="/">بازگشت به فروشگاه</Link>
+          <div className="checkout-success-actions">
+            <Link className="primary" href={`/account/orders/${order.id}`}>مشاهده جزئیات سفارش</Link>
+            <Link className="admin-secondary" href="/">بازگشت به فروشگاه</Link>
+          </div>
         </section>
+      </main>
+    );
+  }
+  if (cart.length === 0) {
+    return (
+      <main className="checkout-page">
+        <Link className="back-link" href="/">← بازگشت به فروشگاه</Link>
+        <h1>تکمیل خرید</h1>
+        <PageState kind="empty" title="سبد خرید خالی است" description="برای ادامهٔ خرید، محصولی را به سبدت اضافه کن.">
+          <Link className="primary" href="/products">دیدن محصولات</Link>
+        </PageState>
       </main>
     );
   }
@@ -184,7 +229,7 @@ export default function CheckoutPage() {
               آدرس کامل
               <textarea name="addressLine" placeholder="آدرس کامل" autoComplete="street-address" required minLength={5} />
             </label>
-            <button className="primary" type="submit" disabled={addingAddress}>
+            <button className="primary" type="submit" aria-busy={addingAddress} disabled={addingAddress}>
               {addingAddress ? "در حال ثبت آدرس…" : "ثبت آدرس جدید"}
             </button>
           </form>
@@ -198,7 +243,6 @@ export default function CheckoutPage() {
               <b>{((item.priceToman ?? 0) * item.quantity).toLocaleString("fa-IR")} تومان</b>
             </div>
           ))}
-          {cart.length === 0 && <p>سبد پایدار خالی است.</p>}
           <div className="checkout-item"><span>جمع کالاها</span><b>{subtotal.toLocaleString("fa-IR")} تومان</b></div>
           <label className="checkout-coupon">
             کد تخفیف
@@ -211,7 +255,7 @@ export default function CheckoutPage() {
           </label>
           <p>هزینه ارسال در مبلغ نهایی سفارش لحاظ می‌شود.</p>
           <p>درگاه پرداخت آنلاین هنوز فعال نیست؛ با ثبت سفارش، سفارش بدون پرداخت ذخیره می‌شود.</p>
-          <button className="checkout-button" type="button" disabled={cart.length === 0 || !addressId || submitting} onClick={submitOrder}>
+          <button className="checkout-button" type="button" aria-busy={submitting} disabled={!addressId || submitting} onClick={submitOrder}>
             {submitting ? "در حال ثبت سفارش…" : "ثبت سفارش بدون پرداخت"}
           </button>
         </aside>
