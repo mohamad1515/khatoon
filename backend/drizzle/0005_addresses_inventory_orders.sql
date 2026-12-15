@@ -45,7 +45,7 @@ CREATE TABLE "order_items" (
 	"weight" varchar(80),
 	"unit_price_toman" integer NOT NULL,
 	"quantity" integer NOT NULL,
-	"line_total_toman" integer NOT NOT NULL,
+	"line_total_toman" integer NOT NULL,
 	CONSTRAINT "order_items_valid" CHECK ("unit_price_toman" >= 0 and "quantity" between 1 and 99 and "line_total_toman" >= 0)
 );
 --> statement-breakpoint
