@@ -57,6 +57,11 @@ function load() {
   void syncAuthenticatedState();
 }
 
+export async function refreshShopState() {
+  loaded = true;
+  await syncAuthenticatedState();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -101,7 +106,7 @@ export function useShopState() {
       }
     },
     changeQuantity: async (id: string, delta: number): Promise<boolean> => {
-      const nextQuantity = Math.max(0, (state.cart[id] ?? 0) + delta);
+      const nextQuantity = Math.min(99, Math.max(0, (state.cart[id] ?? 0) + delta));
       const nextCart = { ...state.cart };
       if (nextQuantity === 0) delete nextCart[id];
       else nextCart[id] = nextQuantity;
@@ -118,6 +123,28 @@ export function useShopState() {
         return true;
       } catch {
         // Local state remains available for guest users.
+        return false;
+      }
+    },
+    removeFromCart: async (id: string): Promise<boolean> => {
+      const nextCart = { ...state.cart };
+      delete nextCart[id];
+      update({ ...state, cart: nextCart });
+      try {
+        await apiRequest(`/cart/items/${encodeURIComponent(id)}`, "DELETE", z.array(cartItemSchema));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    removeFavorite: async (id: string): Promise<boolean> => {
+      if (state.favorites.includes(id)) {
+        update({ ...state, favorites: state.favorites.filter((item) => item !== id) });
+      }
+      try {
+        await apiRequest(`/me/wishlist/${encodeURIComponent(id)}`, "DELETE", z.array(wishlistItemSchema));
+        return true;
+      } catch {
         return false;
       }
     },

@@ -1,0 +1,29 @@
+/* Admin screens reuse the storefront tokens; legacy admin-* class names are restyled here. */
+.admin-page { width: 100%; max-width: var(--container); margin-inline: auto; padding: var(--space-6) var(--page-gutter) var(--section-gap); display: grid; gap: var(--space-5); }
+.admin-page > p { color: var(--color-text-soft); }
+.admin-panel { display: grid; gap: var(--space-5); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); }
+.admin-page label { display: grid; gap: var(--space-2); }
+.admin-publish-toggle, .admin-page label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: var(--space-3); }
+.admin-product-form, .admin-taxonomy-forms, .admin-order-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.admin-field-wide { grid-column: 1 / -1; }
+.admin-form-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.admin-page details > summary { cursor: pointer; font-weight: var(--fw-semibold); color: var(--color-primary); padding: var(--space-2) 0; }
+.admin-page details > .admin-product-form { margin-top: var(--space-3); }
+.admin-list-head, .admin-taxonomy-head, .admin-order-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.admin-list-head label { min-width: 240px; }
+.admin-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.admin-products-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.admin-products-table th { padding: var(--space-3) var(--space-4); text-align: start; background: var(--cream); color: var(--color-text-soft); font-weight: var(--fw-semibold); white-space: nowrap; }
+.admin-products-table td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); vertical-align: middle; }
+.admin-products-table td strong { display: block; }
+.admin-products-table td small { color: var(--color-text-soft); }
+.admin-products-table tbody tr:hover { background: var(--green-50); }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-row-actions button { min-height: var(--control-height-sm); padding: 0 var(--space-4); font-size: var(--fs-sm); }
+.admin-taxonomy-list, .admin-orders-list { display: grid; gap: var(--space-3); }
+.admin-taxonomy-list li, .admin-order-card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--cream); }
+.admin-category-swatch { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-strong); vertical-align: middle; }
+.admin-order-meta, .admin-order-items, .admin-order-details { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); color: var(--color-text-soft); font-size: var(--fs-sm); }
+.admin-order-card h2 { font-size: var(--fs-lg); }
+@media (max-width: 1024px) { .admin-product-form, .admin-taxonomy-forms, .admin-order-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .admin-product-form, .admin-taxonomy-forms, .admin-order-form { grid-template-columns: 1fr; } .admin-panel { padding: var(--space-4); } }

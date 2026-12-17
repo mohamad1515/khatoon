@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
-import { PageState } from "@/components/page-state";
 
 const couponSchema = z.object({
   id: z.string(),
@@ -21,84 +20,37 @@ const couponSchema = z.object({
 });
 type Coupon = z.infer<typeof couponSchema>;
 
-function fetchCoupons() {
-  return apiGet("/admin/coupons", z.array(couponSchema));
-}
-
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [accessDenied, setAccessDenied] = useState(false);
 
   async function loadCoupons() {
     setLoading(true);
-    setError("");
-    setLoadFailed(false);
-    setAccessDenied(false);
     try {
-      setCoupons(await fetchCoupons());
-      setError("");
-      setLoadFailed(false);
-      setAccessDenied(false);
+      setCoupons(await apiGet("/admin/coupons", z.array(couponSchema)));
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "دریافت کوپن‌ها ناموفق بود.";
-      setError(message.includes("(401)")
-        ? "برای مدیریت کوپن‌ها باید وارد حساب مدیر شوید."
-        : message.includes("(403)")
-          ? "حساب شما مجوز مدیریت کوپن‌ها را ندارد."
-          : message);
-      setLoadFailed(true);
-      setAccessDenied(message.includes("(401)") || message.includes("(403)"));
+      setError(cause instanceof Error ? cause.message : "دریافت کوپن‌ها ناموفق بود.");
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    let active = true;
-    fetchCoupons().then((result) => {
-      if (active) setCoupons(result);
-    }).catch((cause: unknown) => {
-      if (!active) return;
-      const message = cause instanceof Error ? cause.message : "دریافت کوپن‌ها ناموفق بود.";
-      setError(message.includes("(401)")
-        ? "برای مدیریت کوپن‌ها باید وارد حساب مدیر شوید."
-        : message.includes("(403)")
-          ? "حساب شما مجوز مدیریت کوپن‌ها را ندارد."
-          : message);
-      setLoadFailed(true);
-      setAccessDenied(message.includes("(401)") || message.includes("(403)"));
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
+    apiGet("/admin/coupons", z.array(couponSchema))
+      .then(setCoupons)
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "دریافت کوپن‌ها ناموفق بود."))
+      .finally(() => setLoading(false));
   }, []);
-
-  if (!loading && accessDenied) {
-    return (
-      <main className="admin-page">
-        <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
-        <h1>کوپن و تخفیف</h1>
-        <PageState kind="error" title="دسترسی به کوپن‌ها ممکن نیست" description={error}>
-          <Link className="admin-secondary" href="/login">ورود به حساب مدیر</Link>
-        </PageState>
-      </main>
-    );
-  }
 
   async function createCoupon(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formElement = event.currentTarget;
     setSaving(true);
     setError("");
     setNotice("");
-    const form = new FormData(formElement);
+    const form = new FormData(event.currentTarget);
     try {
       await apiRequest("/admin/coupons", "POST", couponSchema, {
         code: form.get("code"),
@@ -109,9 +61,8 @@ export default function AdminCouponsPage() {
         usageLimit: form.get("usageLimit") ? Number(form.get("usageLimit")) : null,
         isActive: true,
       });
-      formElement.reset();
+      event.currentTarget.reset();
       setNotice("کد تخفیف ثبت شد.");
-      setLoading(true);
       await loadCoupons();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ثبت کد تخفیف ناموفق بود.");
@@ -131,7 +82,6 @@ export default function AdminCouponsPage() {
         { isActive: !coupon.isActive },
       );
       setNotice(coupon.isActive ? "کد تخفیف غیرفعال شد." : "کد تخفیف فعال شد.");
-      setLoading(true);
       await loadCoupons();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "به‌روزرسانی کد تخفیف ناموفق بود.");
@@ -145,10 +95,10 @@ export default function AdminCouponsPage() {
       <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
       <span className="eyebrow">مدیریت فروشگاه</span>
       <h1>کوپن و تخفیف</h1>
-      {error && !loadFailed && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
 
-      <section className="admin-panel" id="coupon-form">
+      <section className="admin-panel">
         <form className="admin-product-form" onSubmit={createCoupon}>
           <label>
             کد کوپن
@@ -185,15 +135,7 @@ export default function AdminCouponsPage() {
 
       <section className="admin-panel">
         <h2>کدهای ثبت‌شده</h2>
-        {loading ? <PageState kind="loading" title="در حال دریافت کدهای تخفیف" /> : loadFailed ? (
-          <PageState kind="error" title="فهرست کوپن‌ها در دسترس نیست" description={error}>
-            <button className="primary" type="button" onClick={() => { setLoading(true); void loadCoupons(); }}>تلاش دوباره</button>
-          </PageState>
-        ) : coupons.length === 0 ? (
-          <PageState kind="empty" title="هنوز کد تخفیفی ثبت نشده" description="برای ساخت اولین کد، فرم بالای صفحه را تکمیل کن.">
-            <a className="admin-secondary" href="#coupon-form">ساخت کد تخفیف</a>
-          </PageState>
-        ) : (
+        {loading ? <p role="status">در حال دریافت کدها…</p> : coupons.length === 0 ? <p>هنوز کد تخفیفی ثبت نشده است.</p> : (
           <div className="admin-table-wrap">
             <table className="admin-products-table">
               <thead><tr><th>کد</th><th>تخفیف</th><th>حداقل خرید</th><th>استفاده</th><th>وضعیت</th><th>عملیات</th></tr></thead>
@@ -206,8 +148,8 @@ export default function AdminCouponsPage() {
                     <td>{coupon.usedCount.toLocaleString("fa-IR")}{coupon.usageLimit ? ` / ${coupon.usageLimit.toLocaleString("fa-IR")}` : ""}</td>
                     <td>{coupon.isActive ? "فعال" : "غیرفعال"}</td>
                     <td>
-                      <button className="admin-secondary" type="button" aria-busy={saving} disabled={saving} onClick={() => void toggleCoupon(coupon)}>
-                        {saving ? "در حال به‌روزرسانی…" : coupon.isActive ? "غیرفعال کردن" : "فعال کردن"}
+                      <button className="admin-secondary" type="button" disabled={saving} onClick={() => void toggleCoupon(coupon)}>
+                        {coupon.isActive ? "غیرفعال کردن" : "فعال کردن"}
                       </button>
                     </td>
                   </tr>

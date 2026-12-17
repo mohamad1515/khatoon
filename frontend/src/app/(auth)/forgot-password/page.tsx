@@ -2,6 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { z } from "zod";
+import { apiRequest } from "@/lib/api";
+import { SubmitButton } from "@/components/auth/submit-button";
+import { Icon } from "@/components/icons";
 
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
@@ -14,14 +18,7 @@ export default function ForgotPasswordPage() {
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/forgot-password`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.get("email") }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message ?? "درخواست بازیابی انجام نشد");
+      await apiRequest("/auth/forgot-password", "POST", z.unknown(), { email: form.get("email") });
       setSent(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "اتصال به سرویس برقرار نشد");
@@ -31,23 +28,26 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="auth-page">
-      <Link className="brand" href="/">خاتون<span>.</span></Link>
-      <section className="auth-card">
+    <div className="auth-card">
+      <Link className="brand auth-brand" href="/">خاتون<span>.</span></Link>
+      <header>
         <span className="eyebrow">بازیابی رمز</span>
         <h1>رمزت را فراموش کردی؟</h1>
-        {sent ? (
-          <p role="status">اگر حسابی با این ایمیل وجود داشته باشد، دستور بازیابی برای آن آماده می‌شود.</p>
-        ) : (
-          <form onSubmit={submit} aria-busy={busy}>
+        {!sent && <p className="muted">ایمیل حسابت را وارد کن تا دستور بازیابی برایت آماده شود.</p>}
+      </header>
+      {sent ? (
+        <p className="alert alert--success" role="status"><Icon name="check" size={18} />اگر حسابی با این ایمیل وجود داشته باشد، دستور بازیابی برای آن آماده می‌شود.</p>
+      ) : (
+        <form className="form-stack" onSubmit={submit} aria-busy={busy}>
+          <div className="field">
             <label htmlFor="email">ایمیل</label>
-            <input id="email" name="email" type="email" required autoComplete="email" />
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="primary" type="submit" aria-busy={busy} disabled={busy}>{busy ? "در حال بررسی…" : "درخواست بازیابی"}</button>
-          </form>
-        )}
-        <div className="auth-bottom"><Link href="/login">بازگشت به ورود</Link></div>
-      </section>
-    </main>
+            <input id="email" name="email" type="email" required autoComplete="email" placeholder="name@example.com" />
+          </div>
+          {error && <p className="form-error" role="alert"><Icon name="close" size={18} />{error}</p>}
+          <SubmitButton busy={busy} busyLabel="در حال بررسی…">درخواست بازیابی</SubmitButton>
+        </form>
+      )}
+      <p className="auth-switch"><Link href="/login">بازگشت به ورود</Link></p>
+    </div>
   );
 }

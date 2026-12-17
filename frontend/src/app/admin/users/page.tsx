@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
-import { PageState } from "@/components/page-state";
 
 const userSchema = z.object({
   id: z.string(),
@@ -23,15 +22,10 @@ const roleLabels: Record<string, string> = {
   "Super Admin": "مدیر ارشد",
 };
 
-function fetchUsers() {
-  return apiGet("/admin/users", usersSchema);
-}
-
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
   const [savingId, setSavingId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -40,16 +34,10 @@ export default function AdminUsersPage() {
   async function loadUsers() {
     setLoading(true);
     setError("");
-    setLoadFailed(false);
-    setAccessDenied(false);
     try {
-      setUsers(await fetchUsers());
-      setError("");
-      setLoadFailed(false);
-      setAccessDenied(false);
+      setUsers(await apiGet("/admin/users", usersSchema));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "دریافت کاربران ناموفق بود.");
-      setLoadFailed(true);
       setAccessDenied(cause instanceof Error && (
         cause.message.includes("(401)") || cause.message.includes("(403)")
       ));
@@ -59,22 +47,15 @@ export default function AdminUsersPage() {
   }
 
   useEffect(() => {
-    let active = true;
-    fetchUsers().then((result) => {
-      if (active) setUsers(result);
-    }).catch((cause: unknown) => {
-      if (!active) return;
-      setError(cause instanceof Error ? cause.message : "دریافت کاربران ناموفق بود.");
-      setLoadFailed(true);
-      setAccessDenied(cause instanceof Error && (
-        cause.message.includes("(401)") || cause.message.includes("(403)")
-      ));
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
+    apiGet("/admin/users", usersSchema)
+      .then(setUsers)
+      .catch((cause: unknown) => {
+        setError(cause instanceof Error ? cause.message : "دریافت کاربران ناموفق بود.");
+        setAccessDenied(cause instanceof Error && (
+          cause.message.includes("(401)") || cause.message.includes("(403)")
+        ));
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const visibleUsers = useMemo(() => {
@@ -98,7 +79,6 @@ export default function AdminUsersPage() {
         { roleNames },
       );
       setNotice(`نقش‌های ${user.fullName} به‌روزرسانی شد.`);
-      setLoading(true);
       await loadUsers();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "به‌روزرسانی نقش‌ها ناموفق بود.");
@@ -112,9 +92,7 @@ export default function AdminUsersPage() {
       <main className="admin-page">
         <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
         <h1>مدیریت کاربران</h1>
-        <PageState kind="error" title="دسترسی به کاربران ممکن نیست" description={error}>
-          <Link className="admin-secondary" href="/login">ورود به حساب مدیر</Link>
-        </PageState>
+        <p className="form-error" role="alert">{error}</p>
       </main>
     );
   }
@@ -126,7 +104,7 @@ export default function AdminUsersPage() {
       <h1>مدیریت کاربران</h1>
       <p>نقش‌ها سمت سرور و با مجوزهای مشخص اعتبارسنجی می‌شوند.</p>
 
-      {error && !loadFailed && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="admin-notice" role="status">{notice}</p>}
 
       <section className="admin-panel">
@@ -143,20 +121,8 @@ export default function AdminUsersPage() {
           </label>
         </div>
 
-        {loading ? <PageState kind="loading" title="در حال دریافت کاربران" /> : loadFailed ? (
-          <PageState kind="error" title="فهرست کاربران در دسترس نیست" description={error}>
-            <button className="primary" type="button" onClick={() => void loadUsers()}>تلاش دوباره</button>
-          </PageState>
-        ) : visibleUsers.length === 0 ? (
-          <PageState
-            kind="empty"
-            title={users.length ? "کاربری با این جستجو پیدا نشد" : "هنوز کاربری ثبت نشده"}
-            description={users.length ? "نام یا ایمیل دیگری را جستجو کن." : "حساب‌های ساخته‌شده در این بخش نمایش داده می‌شوند."}
-          >
-            {users.length
-              ? <button className="admin-secondary" type="button" onClick={() => setSearch("")}>پاک‌کردن جستجو</button>
-              : <Link className="admin-secondary" href="/admin/reports">دیدن گزارش‌ها</Link>}
-          </PageState>
+        {loading ? <p role="status">در حال دریافت کاربران…</p> : visibleUsers.length === 0 ? (
+          <p>{users.length ? "کاربری با این جستجو پیدا نشد." : "کاربری ثبت نشده است."}</p>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-products-table">

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { apiGet } from "@/lib/api";
-import { PageState } from "@/components/page-state";
 
 const reportSchema = z.object({
   userCount: z.number(),
@@ -14,51 +13,16 @@ const reportSchema = z.object({
   lowStockCount: z.number(),
 });
 
-function fetchReport() {
-  return apiGet("/admin/reports/summary", reportSchema);
-}
-
 export default function AdminReportsPage() {
   const [report, setReport] = useState<z.infer<typeof reportSchema> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function loadReport() {
-    setLoading(true);
-    setError("");
-    try {
-      setReport(await fetchReport());
-      setError("");
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "دریافت گزارش ناموفق بود.";
-      setError(message.includes("(401)")
-        ? "برای دیدن گزارش‌ها باید وارد حساب مدیر شوید."
-        : message.includes("(403)")
-          ? "حساب شما مجوز مشاهدهٔ گزارش‌ها را ندارد."
-          : message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    let active = true;
-    fetchReport().then((result) => {
-      if (active) setReport(result);
-    }).catch((cause: unknown) => {
-      if (!active) return;
-      const message = cause instanceof Error ? cause.message : "دریافت گزارش ناموفق بود.";
-      setError(message.includes("(401)")
-        ? "برای دیدن گزارش‌ها باید وارد حساب مدیر شوید."
-        : message.includes("(403)")
-          ? "حساب شما مجوز مشاهدهٔ گزارش‌ها را ندارد."
-          : message);
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
+    apiGet("/admin/reports/summary", reportSchema)
+      .then(setReport)
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "دریافت گزارش ناموفق بود."))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -66,12 +30,8 @@ export default function AdminReportsPage() {
       <Link className="back-link" href="/account">← بازگشت به حساب کاربری</Link>
       <span className="eyebrow">مدیریت فروشگاه</span>
       <h1>گزارش‌های فروشگاه</h1>
-      {loading ? <PageState kind="loading" title="در حال محاسبهٔ گزارش‌ها" /> : error ? (
-        <PageState kind="error" title="گزارش‌ها در دسترس نیستند" description={error}>
-          <button className="primary" type="button" onClick={() => void loadReport()}>تلاش دوباره</button>
-          <Link className="admin-secondary" href="/login">ورود به حساب مدیر</Link>
-        </PageState>
-      ) : report ? (
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {loading ? <p role="status">در حال محاسبهٔ گزارش…</p> : report && (
         <section className="admin-panel">
           <div className="admin-taxonomy-list">
             <article><strong>{report.userCount.toLocaleString("fa-IR")}</strong><p>کاربر ثبت‌شده</p></article>
@@ -81,7 +41,7 @@ export default function AdminReportsPage() {
             <article><strong>{report.lowStockCount.toLocaleString("fa-IR")}</strong><p>کالاهای موجودی کم یا رزروشده</p></article>
           </div>
         </section>
-      ) : <PageState kind="empty" title="هنوز گزارشی برای نمایش وجود ندارد" />}
+      )}
     </main>
   );
 }

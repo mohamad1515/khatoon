@@ -3,13 +3,18 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { z } from "zod";
+import { apiRequest } from "@/lib/api";
+import { PasswordField } from "@/components/auth/password-field";
+import { SubmitButton } from "@/components/auth/submit-button";
+import { Icon } from "@/components/icons";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
+  const token = searchParams.get("token");
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -17,13 +22,7 @@ function ResetPasswordForm() {
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: searchParams.get("token"), password: form.get("password") }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message ?? "بازنشانی رمز انجام نشد");
+      await apiRequest("/auth/reset-password", "POST", z.unknown(), { token, password: form.get("password") });
       setSuccess(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "اتصال به سرویس برقرار نشد");
@@ -33,50 +32,30 @@ function ResetPasswordForm() {
   }
 
   return (
-    <main className="auth-page">
-      <Link className="brand" href="/">خاتون<span>.</span></Link>
-      <section className="auth-card">
+    <div className="auth-card">
+      <Link className="brand auth-brand" href="/">خاتون<span>.</span></Link>
+      <header>
         <span className="eyebrow">رمز تازه</span>
         <h1>بازنشانی رمز عبور</h1>
-        {success ? <p role="status">رمز عبور تغییر کرد. حالا می‌توانی وارد شوی.</p> : (
-          <form onSubmit={submit} aria-busy={busy}>
-            <label htmlFor="password">رمز عبور تازه</label>
-            <div className="password-field">
-              <input id="password" name="password" type={showPassword ? "text" : "password"} minLength={10} maxLength={128} required autoComplete="new-password" />
-              <button
-                className="password-toggle"
-                type="button"
-                aria-label={showPassword ? "پنهان‌کردن رمز عبور" : "نمایش رمز عبور"}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                {showPassword ? "پنهان" : "نمایش"}
-              </button>
-            </div>
-            {!searchParams.get("token") && <p className="form-error" role="alert">پیوند بازنشانی معتبر نیست یا منقضی شده است. دوباره درخواست بازیابی بده.</p>}
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <button className="primary" type="submit" aria-busy={busy} disabled={busy || !searchParams.get("token")}>{busy ? "در حال تغییر…" : "تغییر رمز عبور"}</button>
-          </form>
-        )}
-        <div className="auth-bottom"><Link href="/login">ورود به حساب</Link></div>
-      </section>
-    </main>
+      </header>
+      {success ? (
+        <>
+          <p className="alert alert--success" role="status"><Icon name="check" size={18} />رمز عبور تغییر کرد. حالا می‌توانی وارد شوی.</p>
+          <Link className="btn btn--block" href="/login">ورود به حساب</Link>
+        </>
+      ) : (
+        <form className="form-stack" onSubmit={submit} aria-busy={busy}>
+          {!token && <p className="form-error" role="alert">پیوند بازنشانی معتبر نیست. دوباره درخواست بازیابی بده.</p>}
+          <PasswordField id="password" name="password" label="رمز عبور تازه" autoComplete="new-password" minLength={10} maxLength={128} hint="رمز عبور حداقل ۱۰ کاراکتر باشد." />
+          {error && <p className="form-error" role="alert"><Icon name="close" size={18} />{error}</p>}
+          <SubmitButton busy={busy} busyLabel="در حال تغییر…" disabled={!token}>تغییر رمز عبور</SubmitButton>
+        </form>
+      )}
+      <p className="auth-switch"><Link href="/login">ورود به حساب</Link></p>
+    </div>
   );
 }
 
 export default function ResetPasswordPage() {
-  return (
-    <Suspense fallback={
-      <main className="auth-page">
-        <Link className="brand" href="/">خاتون<span>.</span></Link>
-        <section className="auth-card" role="status" aria-busy="true">
-          <span className="eyebrow">رمز تازه</span>
-          <h1>بازنشانی رمز عبور</h1>
-          <p>در حال بررسی پیوند بازنشانی…</p>
-        </section>
-      </main>
-    }>
-      <ResetPasswordForm />
-    </Suspense>
-  );
+  return <Suspense fallback={<div className="auth-card" role="status" aria-busy="true"><span className="skeleton skeleton--title" /></div>}><ResetPasswordForm /></Suspense>;
 }

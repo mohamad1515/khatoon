@@ -1,0 +1,24 @@
+.auth-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-height: 100dvh; }
+.auth-visual { position: relative; display: grid; align-content: space-between; gap: var(--space-8); padding: var(--space-12); overflow: hidden; background: var(--green-900); color: var(--white); }
+.auth-visual-copy { position: relative; z-index: 2; display: grid; gap: var(--space-4); justify-items: start; }
+.auth-quote { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.5; }
+.auth-sub { max-width: 36ch; color: rgb(255 255 255 / 0.75); }
+.auth-photos { position: relative; z-index: 1; height: min(48vh, 420px); }
+.auth-photo { position: absolute; object-fit: cover; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); border: 4px solid rgb(255 255 255 / 0.12); }
+.auth-photo--1 { inset: 0 28% 0 0; width: 72%; height: 100%; }
+.auth-photo--2 { top: 0; inset-inline-end: 0; width: 38%; height: 52%; }
+.auth-photo--3 { bottom: 0; inset-inline-end: 4%; width: 34%; height: 42%; }
+.auth-pattern { position: absolute; inset: auto -20% -30% auto; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(200 139 80 / 0.35), transparent 65%); }
+.auth-panel { display: grid; place-items: center; padding: var(--space-8) var(--page-gutter); background: var(--cream); }
+.auth-card { width: min(100%, 460px); display: grid; gap: var(--space-6); padding: var(--space-10); border-radius: var(--radius-xl); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-md); animation: rise var(--dur-slow) var(--ease); }
+.auth-card header { display: grid; gap: var(--space-2); justify-items: start; }
+.auth-brand { justify-self: start; }
+.auth-row { display: flex; justify-content: flex-end; margin-top: calc(var(--space-2) * -1); }
+.auth-switch { text-align: center; font-size: var(--fs-sm); color: var(--color-text-soft); }
+.auth-switch a { color: var(--color-primary); font-weight: var(--fw-semibold); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--gold); }
+@media (max-width: 1024px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-visual { display: none; }
+  .auth-panel { min-height: 100dvh; align-items: start; padding-block: var(--space-6); }
+}
+@media (max-width: 480px) { .auth-card { padding: var(--space-6) var(--space-5); border-radius: var(--radius-lg); box-shadow: none; } }

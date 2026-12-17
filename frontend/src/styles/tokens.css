@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Khatoon design tokens — single source of truth for the whole storefront.
+   Breakpoints (media queries cannot use vars, so they are documented here):
+     --bp-sm: 480px   --bp-md: 768px   --bp-lg: 1024px   --bp-xl: 1280px
+   ========================================================================== */
+:root {
+  /* Brand palette */
+  --green-900: #263d32;
+  --green-700: #405b43;
+  --green-100: #e7ede6;
+  --green-50: #f1f5ef;
+  --cream: #f6f2e9;
+  --cream-deep: #efe9db;
+  --white: #ffffff;
+  --gold: #c88b50;
+  --gold-soft: #f4e6d4;
+  --gold-text: #8f5a2b; /* accessible gold for text on light surfaces */
+  --ink: #302d28;
+  --ink-soft: #6a665e; /* #77736B darkened slightly to keep AA on cream */
+  --line: #e8e3d9;
+  --line-strong: #d8d1c2;
+  --success: #38845a;
+  --success-soft: #e5f2ea;
+  --error: #c64b43;
+  --error-soft: #fbe9e7;
+
+  /* Semantic colors */
+  --color-bg: var(--cream);
+  --color-surface: var(--white);
+  --color-surface-soft: var(--cream-deep);
+  --color-text: var(--ink);
+  --color-text-soft: var(--ink-soft);
+  --color-primary: var(--green-900);
+  --color-primary-hover: var(--green-700);
+  --color-on-primary: var(--white);
+  --color-accent: var(--gold);
+  --color-border: var(--line);
+  --focus-ring: 0 0 0 3px rgb(200 139 80 / 0.45);
+
+  /* Typography */
+  --font-sans: "Vazirmatn", "Vazir", Tahoma, "Segoe UI", system-ui, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --fs-2xl: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+  --fs-display: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+  --lh-tight: 1.35;
+  --lh-snug: 1.55;
+  --lh-body: 1.85;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --section-gap: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --container: 1240px;
+  --container-narrow: 960px;
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows — soft and used sparingly */
+  --shadow-xs: 0 1px 2px rgb(48 45 40 / 0.05);
+  --shadow-sm: 0 2px 8px rgb(48 45 40 / 0.06);
+  --shadow-md: 0 10px 30px rgb(48 45 40 / 0.09);
+  --shadow-lg: 0 24px 60px rgb(38 61 50 / 0.16);
+
+  /* Controls */
+  --control-height: 48px;
+  --control-height-sm: 40px;
+  --header-height: 72px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 320ms;
+
+  /* Layers */
+  --z-header: 40;
+  --z-dropdown: 45;
+  --z-drawer: 60;
+  --z-toast: 80;
+}
