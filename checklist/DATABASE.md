@@ -11,5 +11,6 @@
 - ارسال و پرداخت
 - refresh session
 - نظرات و امتیاز محصولات (`0010_new_jimmy_woo.sql`)
+- پرسش و پاسخ محصولات، پاسخ فروشگاه و مجوزهای `questions.read` / `questions.moderate` (`0011_lame_lionheart.sql`)
 
 SQLهای هر migration در پوشهٔ `backend/drizzle` نگهداری می‌شوند. با Docker فعال اجرا: `pnpm db:migrate`.

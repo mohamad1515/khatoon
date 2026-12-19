@@ -5,6 +5,7 @@ erDiagram
   USERS ||--o{ ADDRESSES : has
   USERS ||--o{ ORDERS : places
   USERS ||--o{ REVIEWS : writes
+  USERS ||--o{ PRODUCT_QUESTIONS : asks
   USERS ||--o{ WISHLIST_ITEMS : saves
   ROLES ||--o{ USER_ROLES : assigned
   USERS ||--o{ USER_ROLES : receives

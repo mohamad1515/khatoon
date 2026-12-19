@@ -213,3 +213,22 @@
 .review-rating-options svg { color: var(--gold); }
 .review-form .form-error a { font-weight: var(--fw-semibold); text-decoration: underline; }
 @media (max-width: 600px) { .reviews { gap: var(--space-6); } .review-item { padding: var(--space-4); } }
+
+/* ===== Product questions ===== */
+.qa { display: grid; gap: var(--space-8); }
+.qa-summary { padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+.qa-summary p { margin: 0; }
+.qa-list { display: grid; gap: var(--space-4); }
+.qa-item { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--cream); }
+.qa-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.qa-head time, .qa-answer-head time { font-size: var(--fs-xs); color: var(--color-text-soft); }
+.qa-question { margin: 0; color: var(--color-text); }
+.qa-answer { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-inline-start: 3px solid var(--gold); border-radius: var(--radius-sm); background: var(--white); }
+.qa-answer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.qa-answer-head b { color: var(--color-primary); font-size: var(--fs-sm); }
+.qa-answer p { margin: 0; color: var(--color-text-soft); }
+.qa-pending { margin: 0; font-size: var(--fs-sm); }
+.qa-form { display: grid; gap: var(--space-4); max-width: 70ch; padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.qa-form h3 { font-size: var(--fs-lg); }
+.qa-form .form-error a { font-weight: var(--fw-semibold); text-decoration: underline; }
+@media (max-width: 600px) { .qa { gap: var(--space-6); } .qa-item { padding: var(--space-4); } }

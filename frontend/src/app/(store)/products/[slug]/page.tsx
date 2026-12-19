@@ -8,7 +8,8 @@ import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductTabs, type TabItem } from "@/components/product/product-tabs";
 import { ProductReviews } from "@/components/product/product-reviews";
-import { productReviewsResponseSchema, type ProductReviewsResponse } from "@khatoon/shared";
+import { ProductQuestions } from "@/components/product/product-questions";
+import { productReviewsResponseSchema, productQuestionsResponseSchema, type ProductReviewsResponse, type ProductQuestionsResponse } from "@khatoon/shared";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Price } from "@/components/ui/price";
 import { Icon } from "@/components/icons";
@@ -22,6 +23,7 @@ async function getProduct(slug: string): Promise<Product | null> {
 }
 
 const emptyReviews: ProductReviewsResponse = { reviews: [], summary: { count: 0, averageRating: null } };
+const emptyQuestions: ProductQuestionsResponse = { questions: [], summary: { count: 0, answeredCount: 0 } };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -60,6 +62,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     reviewsData = await apiGet(`/products/${encodeURIComponent(product.slug)}/reviews`, productReviewsResponseSchema);
   } catch {
     reviewsUnavailable = true;
+  }
+
+  let questionsData: ProductQuestionsResponse = emptyQuestions;
+  let questionsUnavailable = false;
+  try {
+    questionsData = await apiGet(`/products/${encodeURIComponent(product.slug)}/questions`, productQuestionsResponseSchema);
+  } catch {
+    questionsUnavailable = true;
   }
 
   const specs = [
@@ -104,6 +114,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         productName={product.name}
         initialData={reviewsData}
         unavailable={reviewsUnavailable}
+      />
+    ),
+  });
+
+  tabs.push({
+    id: "questions",
+    label: questionsData.summary.count > 0 ? `پرسش و پاسخ (${questionsData.summary.count.toLocaleString("fa-IR")})` : "پرسش و پاسخ",
+    content: (
+      <ProductQuestions
+        productSlug={product.slug}
+        productName={product.name}
+        initialData={questionsData}
+        unavailable={questionsUnavailable}
       />
     ),
   });

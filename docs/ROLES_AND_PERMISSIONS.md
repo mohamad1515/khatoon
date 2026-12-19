@@ -12,6 +12,7 @@
 - orders.read / orders.update / orders.cancel / orders.refund
 - users.read / users.update / users.disable
 - reviews.read / reviews.moderate
+- questions.read / questions.moderate
 - inventory.read / inventory.adjust
 - reports.read / reports.export
 - settings.read / settings.update

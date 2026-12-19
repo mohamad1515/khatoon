@@ -11,6 +11,7 @@ export default defineConfig({
     "./src/orders/orders.schema.ts",
     "./src/auth/auth-session.schema.ts",
     "./src/reviews/reviews.schema.ts",
+    "./src/questions/questions.schema.ts",
   ],
   out: "./drizzle",
   dialect: "postgresql",

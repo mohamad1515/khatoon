@@ -173,3 +173,40 @@ export type AdminReview = z.infer<typeof adminReviewSchema>;
 export const adminReviewsSchema = z.array(adminReviewSchema);
 export const reviewModerationSchema = z.object({ status: reviewStatusSchema });
 export type ReviewModeration = z.infer<typeof reviewModerationSchema>;
+
+export const questionStatusSchema = z.enum(["pending", "approved", "rejected"]);
+export type QuestionStatus = z.infer<typeof questionStatusSchema>;
+export const questionInputSchema = z.object({
+  question: z.string().trim().min(10).max(1000),
+});
+export type QuestionInput = z.infer<typeof questionInputSchema>;
+export const productQuestionSchema = z.object({
+  id: z.uuid(),
+  productSlug: z.string().min(1),
+  question: z.string(),
+  authorName: z.string().min(1),
+  answer: z.string().nullable(),
+  answeredAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type ProductQuestion = z.infer<typeof productQuestionSchema>;
+export const productQuestionsResponseSchema = z.object({
+  questions: z.array(productQuestionSchema),
+  summary: z.object({
+    count: z.number().int().nonnegative(),
+    answeredCount: z.number().int().nonnegative(),
+  }),
+});
+export type ProductQuestionsResponse = z.infer<typeof productQuestionsResponseSchema>;
+export const adminQuestionSchema = productQuestionSchema.extend({
+  productName: z.string().min(1),
+  userId: z.uuid(),
+  authorEmail: z.email(),
+  status: questionStatusSchema,
+});
+export type AdminQuestion = z.infer<typeof adminQuestionSchema>;
+export const adminQuestionsSchema = z.array(adminQuestionSchema);
+export const questionModerationSchema = z.object({ status: questionStatusSchema });
+export type QuestionModeration = z.infer<typeof questionModerationSchema>;
+export const questionAnswerSchema = z.object({ answer: z.string().trim().min(2).max(1000) });
+export type QuestionAnswer = z.infer<typeof questionAnswerSchema>;

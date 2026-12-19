@@ -15,6 +15,12 @@
 - index روی `(product_slug, status)` برای فهرست عمومی نظرات تأییدشده
 - قیدهای CHECK برای بازهٔ امتیاز و وضعیت‌های مجاز
 
+## پرسش و پاسخ محصولات — پیاده‌سازی فاز ۵
+- `product_questions`: شناسه UUID، `product_slug` ارجاع به محصول، `user_id` ارجاع به کاربر، متن `question`، `answer` اختیاری، وضعیت `pending`/`approved`/`rejected`، `answered_at` اختیاری و زمان‌های ایجاد/به‌روزرسانی
+- index روی `(product_slug, status)` برای فهرست عمومی پرسش‌های تأییدشده و index روی `user_id`
+- قیدهای CHECK برای وضعیت‌های مجاز و طول پاسخ (۲ تا ۱۰۰۰ کاراکتر در صورت وجود)
+- مجوزهای `questions.read` و `questions.moderate` در migration به Admin و Super Admin داده می‌شوند
+
 ## سایر حوزه‌ها
 - نشست/refresh_tokens و addresses
 - کاتالوگ، موجودی، تعاملات، سفارش و محتوا مطابق فهرست زیرساختی ادامه خواهند یافت.
