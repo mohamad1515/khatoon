@@ -13,6 +13,6 @@
 - [x] Lint همه اپ‌ها
 - [x] Compose config معتبر
 - [x] بررسی HTTP زنده برای صفحه و API سلامت
-- [ ] بالا آوردن دیتابیس و اعمال Migration؛ Docker daemon در دسترس نیست
+- [x] بالا آوردن دیتابیس و اعمال Migration روی PostgreSQL در دسترس (Render)؛ Docker محلی در دسترس نیست
 
-وضعیت: زیرساخت کد آماده است. دیتابیس محلی پس از اجرای Docker Desktop قابل فعال‌سازی است.
+وضعیت: زیرساخت کد آماده است. دیتابیس PostgreSQL روی Render با ۱۰ migration و ۲۰ جدول فعال است و `pnpm db:migrate` موفق اجرا شد.

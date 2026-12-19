@@ -30,11 +30,12 @@
 - [x] مدیریت کاربران و گزارش‌ها در پنل
 
 ## زیرساخت
-- PostgreSQL Docker، NestJS API و Next.js فعال‌اند.
+- PostgreSQL ابری (Render) فعال است و `pnpm db:migrate` با موفقیت اجرا شد (۱۰ migration، ۲۰ جدول). Docker محلی در دسترس نیست.
+- NestJS API و Next.js فعال‌اند.
 - Auth پایه با دیتابیس واقعی بررسی شده است.
 - `pnpm build`, `pnpm typecheck`, `pnpm lint` موفق.
 
 ## کارهای پیش رو
 - تکمیل درگاه پرداخت واقعی و Callback پس از انتخاب Provider
 - دریافت عکس، قیمت، وزن، ترکیبات و اطلاعات نگهداری نهایی از مالک
-- همگام‌سازی دیتابیس توسعه و اجرای migrationهای جدید
+
