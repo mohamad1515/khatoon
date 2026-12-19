@@ -121,6 +121,7 @@ export default function AccountPage() {
             <Link className="btn btn--secondary btn--sm" href="/admin/users">مدیریت کاربران</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/reports">گزارش‌ها</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/coupons">کوپن و تخفیف</Link>
+            <Link className="btn btn--secondary btn--sm" href="/admin/reviews">مدیریت نظرات</Link>
           </div>
         </section>
       )}

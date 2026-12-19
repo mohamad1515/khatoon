@@ -71,6 +71,13 @@
       "when": 1797331565835,
       "tag": "0009_ordinary_agent_brand",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797692029432,
+      "tag": "0010_new_jimmy_woo",
+      "breakpoints": true
     }
   ]
 }

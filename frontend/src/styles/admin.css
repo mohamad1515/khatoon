@@ -27,3 +27,4 @@
 .admin-order-card h2 { font-size: var(--fs-lg); }
 @media (max-width: 1024px) { .admin-product-form, .admin-taxonomy-forms, .admin-order-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .admin-product-form, .admin-taxonomy-forms, .admin-order-form { grid-template-columns: 1fr; } .admin-panel { padding: var(--space-4); } }
+.admin-review-comment { max-width: 420px; min-width: 220px; color: var(--color-text-soft); }

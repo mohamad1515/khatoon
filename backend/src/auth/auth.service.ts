@@ -20,7 +20,7 @@ export class AuthService {
       const [customer] = await tx.select({ id: roles.id }).from(roles).where(eq(roles.name, "Customer")).limit(1);
       if (!customer) throw new ServiceUnavailableException("نقش Customer در دیتابیس تعریف نشده است");
       await tx.insert(userRoles).values({ userId: user.id, roleId: customer.id });
-      return await this.createSession(user);
+      return await this.createSession(user, tx);
     }); } catch (error) {
       if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") throw new ConflictException("این ایمیل قبلاً ثبت شده است");
       throw error;
@@ -121,8 +121,11 @@ export class AuthService {
     return { success: true };
   }
 
-  private async createSession(user: { id: string; fullName: string; email: string; emailVerifiedAt: Date | null }) {
-    const refresh = await this.issueRefreshSession(user.id);
+  private async createSession(
+    user: { id: string; fullName: string; email: string; emailVerifiedAt: Date | null },
+    db: Pick<AppDatabase, "insert"> = this.getDatabase(),
+  ) {
+    const refresh = await this.issueRefreshSession(user.id, db);
     return {
       user: { id: user.id, fullName: user.fullName, email: user.email, emailVerifiedAt: user.emailVerifiedAt },
       accessToken: this.jwt.sign({ sub: user.id, email: user.email }),
@@ -130,11 +133,11 @@ export class AuthService {
     };
   }
 
-  private async issueRefreshSession(userId: string) {
+  private async issueRefreshSession(userId: string, db: Pick<AppDatabase, "insert"> = this.getDatabase()) {
     const rawToken = randomBytes(48).toString("base64url");
     const tokenHash = this.hashToken(rawToken);
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const [session] = await this.getDatabase().insert(refreshSessions).values({ userId, tokenHash, expiresAt }).returning({ id: refreshSessions.id });
+    const [session] = await db.insert(refreshSessions).values({ userId, tokenHash, expiresAt }).returning({ id: refreshSessions.id });
     return { rawToken, sessionId: session.id };
   }
 

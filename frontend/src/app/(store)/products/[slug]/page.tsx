@@ -7,6 +7,8 @@ import { ProductPurchase } from "./product-purchase";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductTabs, type TabItem } from "@/components/product/product-tabs";
+import { ProductReviews } from "@/components/product/product-reviews";
+import { productReviewsResponseSchema, type ProductReviewsResponse } from "@khatoon/shared";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Price } from "@/components/ui/price";
 import { Icon } from "@/components/icons";
@@ -18,6 +20,8 @@ async function getProduct(slug: string): Promise<Product | null> {
     return null;
   }
 }
+
+const emptyReviews: ProductReviewsResponse = { reviews: [], summary: { count: 0, averageRating: null } };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -48,6 +52,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     related = sameCategory.filter((item) => item.slug !== product.slug).slice(0, 4);
   } catch {
     related = [];
+  }
+
+  let reviewsData: ProductReviewsResponse = emptyReviews;
+  let reviewsUnavailable = false;
+  try {
+    reviewsData = await apiGet(`/products/${encodeURIComponent(product.slug)}/reviews`, productReviewsResponseSchema);
+  } catch {
+    reviewsUnavailable = true;
   }
 
   const specs = [
@@ -82,6 +94,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       ),
     });
   }
+
+  tabs.push({
+    id: "reviews",
+    label: reviewsData.summary.count > 0 ? `نظرات (${reviewsData.summary.count.toLocaleString("fa-IR")})` : "نظرات",
+    content: (
+      <ProductReviews
+        productSlug={product.slug}
+        productName={product.name}
+        initialData={reviewsData}
+        unavailable={reviewsUnavailable}
+      />
+    ),
+  });
 
   return (
     <div className="page container">

@@ -32,6 +32,12 @@
 - `PUT /api/v1/admin/catalog/subcategories/:slug`
 - `GET /api/v1/admin/orders`
 - `PATCH /api/v1/admin/orders/:id/status`
+- `GET /api/v1/products/:slug/reviews`
+- `POST /api/v1/products/:slug/reviews`
+- `GET /api/v1/admin/reviews`
+- `PATCH /api/v1/admin/reviews/:id/status`
+
+`GET /api/v1/products/:slug/reviews` returns approved reviews with the author's display name, verified-purchase flag, and rating summary (`count` and `averageRating`) for a published product. `POST /api/v1/products/:slug/reviews` requires authentication and an order that contains the product and is not cancelled; each buyer can submit one review per product and it stays `pending` until moderation. `GET /api/v1/admin/reviews` requires `reviews.read` and `PATCH /api/v1/admin/reviews/:id/status` requires `reviews.moderate` with `status` in `pending`, `approved`, or `rejected`.
 
 `GET /api/v1/admin/orders` requires `orders.read` and returns orders with customer contact details, the saved delivery address, item snapshots, and shipment information. Updating status through `PATCH /api/v1/admin/orders/:id/status` requires `orders.update` and enforces the transitions and payment rules described below.
 

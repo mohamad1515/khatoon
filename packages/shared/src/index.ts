@@ -130,3 +130,46 @@ export const orderStatusUpdateSchema = z.object({
   trackingNumber: z.string().trim().min(3).max(120).optional(),
 });
 export type OrderStatusUpdate = z.infer<typeof orderStatusUpdateSchema>;
+
+export const reviewStatusSchema = z.enum(["pending", "approved", "rejected"]);
+export type ReviewStatus = z.infer<typeof reviewStatusSchema>;
+export const reviewInputSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().min(10).max(1000),
+});
+export type ReviewInput = z.infer<typeof reviewInputSchema>;
+export const productReviewSchema = z.object({
+  id: z.uuid(),
+  productSlug: z.string().min(1),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string(),
+  authorName: z.string().min(1),
+  verifiedPurchase: z.boolean(),
+  createdAt: z.iso.datetime(),
+});
+export type ProductReview = z.infer<typeof productReviewSchema>;
+export const productReviewsResponseSchema = z.object({
+  reviews: z.array(productReviewSchema),
+  summary: z.object({
+    count: z.number().int().nonnegative(),
+    averageRating: z.number().min(1).max(5).nullable(),
+  }),
+});
+export type ProductReviewsResponse = z.infer<typeof productReviewsResponseSchema>;
+export const adminReviewSchema = z.object({
+  id: z.uuid(),
+  productSlug: z.string().min(1),
+  productName: z.string().min(1),
+  userId: z.uuid(),
+  authorName: z.string().min(1),
+  authorEmail: z.email(),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string(),
+  status: reviewStatusSchema,
+  verifiedPurchase: z.boolean(),
+  createdAt: z.iso.datetime(),
+});
+export type AdminReview = z.infer<typeof adminReviewSchema>;
+export const adminReviewsSchema = z.array(adminReviewSchema);
+export const reviewModerationSchema = z.object({ status: reviewStatusSchema });
+export type ReviewModeration = z.infer<typeof reviewModerationSchema>;

@@ -10,6 +10,7 @@ export default defineConfig({
     "./src/cart/cart.schema.ts",
     "./src/orders/orders.schema.ts",
     "./src/auth/auth-session.schema.ts",
+    "./src/reviews/reviews.schema.ts",
   ],
   out: "./drizzle",
   dialect: "postgresql",

@@ -188,3 +188,28 @@
   .pdp-tabs { padding: var(--space-4) var(--space-5) var(--space-6); }
 }
 @media (max-width: 480px) { .spec-list > div { grid-template-columns: 1fr; gap: var(--space-1); } .purchase-add { min-width: 0; flex-basis: 100%; order: 3; } }
+
+/* ===== Product reviews ===== */
+.reviews { display: grid; gap: var(--space-8); }
+.reviews-summary { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+.reviews-average { font-size: var(--fs-2xl); line-height: 1; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.review-stars { display: inline-flex; gap: 2px; color: var(--gold); }
+.review-list { display: grid; gap: var(--space-4); }
+.review-item { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--cream); }
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.review-head > div { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.review-head time { font-size: var(--fs-xs); color: var(--color-text-soft); }
+.review-item p { margin: 0; color: var(--color-text-soft); }
+.review-form { display: grid; gap: var(--space-4); max-width: 70ch; padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.review-form h3 { font-size: var(--fs-lg); }
+.review-rating-field { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.review-rating-field legend { margin-bottom: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.review-rating-options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.review-rating-options label { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--white); color: var(--color-text-soft); cursor: pointer; transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.review-rating-options label:hover { border-color: var(--color-primary); color: var(--color-text); }
+.review-rating-options label.is-selected { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-text); }
+.review-rating-options label:focus-within { box-shadow: var(--focus-ring); }
+.review-rating-options input { width: 18px; height: 18px; }
+.review-rating-options svg { color: var(--gold); }
+.review-form .form-error a { font-weight: var(--fw-semibold); text-decoration: underline; }
+@media (max-width: 600px) { .reviews { gap: var(--space-6); } .review-item { padding: var(--space-4); } }

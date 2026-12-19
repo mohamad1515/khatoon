@@ -20,6 +20,10 @@
 ## داده‌های اولیه
 
 جداول users، roles، permissions، user_roles و role_permissions در Migration فاز ۳ تعریف شدند. جدول‌های تخصیص از کلید اصلی مرکب برای جلوگیری از انتساب تکراری استفاده می‌کنند.
+## 2026-12-19 — قواعد نظرات و امتیاز محصولات
+
+ثبت نظر فقط برای کاربرانی مجاز است که سفارش غیرلغوشده شامل آن محصول دارند؛ هر کاربر برای هر محصول یک نظر ثبت می‌کند. نظرها ابتدا با وضعیت `pending` ذخیره و پس از تأیید مدیر (`reviews.moderate`) در صفحهٔ محصول نمایش داده می‌شوند. میانگین امتیاز فقط از نظرات تأییدشده محاسبه می‌شود و برچسب «خریدار محصول» فقط بر اساس سفارش واقعی همان کاربر نمایش داده می‌شود.
+
 ## Ecommerce store context
 
 The current storefront is a Persian home-food and condiments shop, not a cosmetics store. Product UX work follows `docs/UI_PRODUCT_EXPERIENCE.md` and includes spices, blends, tomato pastes, prepared herbs, and cooked vegetables.

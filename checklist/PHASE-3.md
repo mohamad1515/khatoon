@@ -19,3 +19,4 @@
 - [x] صفحات storefront/login/register پاسخ HTTP 200
 - [x] Build، typecheck و lint موفق
 - [x] همگام‌سازی metadata قدیمی Drizzle برای `pnpm db:migrate` دیتابیس‌های تازه
+- [x] رفع خطای ثبت‌نام: ساخت نشست refresh داخل همان تراکنش کاربر (رفع FK violation و خطای 500)
