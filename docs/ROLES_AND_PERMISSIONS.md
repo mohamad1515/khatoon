@@ -15,6 +15,7 @@
 - questions.read / questions.moderate
 - inventory.read / inventory.adjust
 - reports.read / reports.export
+- audit.read
 - settings.read / settings.update
 - roles.read / roles.manage
 

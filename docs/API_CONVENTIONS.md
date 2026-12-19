@@ -32,10 +32,17 @@
 - `PUT /api/v1/admin/catalog/subcategories/:slug`
 - `GET /api/v1/admin/orders`
 - `PATCH /api/v1/admin/orders/:id/status`
+- `GET /api/v1/admin/reports/summary`
+- `GET /api/v1/admin/reports/dashboard`
+- `GET /api/v1/admin/audit-logs`
 - `GET /api/v1/products/:slug/reviews`
 - `POST /api/v1/products/:slug/reviews`
 - `GET /api/v1/admin/reviews`
 - `PATCH /api/v1/admin/reviews/:id/status`
+
+`GET /api/v1/admin/reports/dashboard` requires `reports.read` and returns `summary` (user/order/revenue/pending/low-stock counts), `pendingReviewCount`, `pendingQuestionCount`, `salesTrend` (14 UTC days of `{ date, revenueToman, orderCount }` including zero days), `orderStatuses` (canonical status sequence with zero-filled counts) and `recentOrders` (latest five orders with customer name).
+
+`GET /api/v1/admin/audit-logs` requires `audit.read` and accepts `page` (default 1) and `limit` (default 25, max 100). It returns `{ logs, total, page, limit }` ordered newest first; each log stores the acting admin's name and email snapshot, `action`, `entityType`, `entityId`, `summary` and `createdAt`. Sensitive admin mutations (user roles, coupons, order status, catalog products/categories/subcategories, review and question moderation/answers) are recorded automatically.
 
 `GET /api/v1/products/:slug/reviews` returns approved reviews with the author's display name, verified-purchase flag, and rating summary (`count` and `averageRating`) for a published product. `POST /api/v1/products/:slug/reviews` requires authentication and an order that contains the product and is not cancelled; each buyer can submit one review per product and it stays `pending` until moderation. `GET /api/v1/admin/reviews` requires `reviews.read` and `PATCH /api/v1/admin/reviews/:id/status` requires `reviews.moderate` with `status` in `pending`, `approved`, or `rejected`.
 

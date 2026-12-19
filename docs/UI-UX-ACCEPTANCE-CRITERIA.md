@@ -76,7 +76,7 @@ Use this checklist during implementation reviews. A page must not be marked comp
 - [ ] Forms show field-level validation.
 - [ ] Image upload validates file type and size.
 - [ ] Inventory and expiry warnings are understandable.
-- [ ] Important admin actions are auditable.
+- [x] Important admin actions are auditable.
 
 ## 8. Release gate
 

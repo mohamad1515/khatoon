@@ -5,12 +5,16 @@ import type { Request as ExpressRequest } from "express";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PermissionGuard } from "../auth/permission.guard";
 import { RequirePermission } from "../auth/permission.decorator";
+import { AuditService } from "../audit/audit.service";
 import { QuestionsService } from "./questions.service";
 
 @ApiTags("questions")
 @Controller()
 export class QuestionsController {
-  constructor(private readonly questions: QuestionsService) {}
+  constructor(
+    private readonly questions: QuestionsService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get("products/:slug/questions")
   @ApiOperation({ summary: "List approved questions and answers for a published product" })
@@ -46,10 +50,21 @@ export class QuestionsController {
   @RequirePermission("questions.moderate")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Approve or reject a product question" })
-  updateQuestionStatus(@Param("id") id: string, @Body() body: unknown) {
+  async updateQuestionStatus(
+    @Request() request: ExpressRequest & { user: { sub: string } },
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
     const parsed = questionModerationSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException("وضعیت پرسش نامعتبر است");
-    return this.questions.updateQuestionStatus(id, parsed.data);
+    const question = await this.questions.updateQuestionStatus(id, parsed.data);
+    await this.audit.record(request.user.sub, {
+      action: "question.status.update",
+      entityType: "question",
+      entityId: question.id,
+      summary: `وضعیت پرسش به «${question.status}» تغییر کرد`,
+    });
+    return question;
   }
 
   @Patch("admin/questions/:id/answer")
@@ -57,9 +72,20 @@ export class QuestionsController {
   @RequirePermission("questions.moderate")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Publish or update the storefront answer for a product question" })
-  answerQuestion(@Param("id") id: string, @Body() body: unknown) {
+  async answerQuestion(
+    @Request() request: ExpressRequest & { user: { sub: string } },
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
     const parsed = questionAnswerSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException("متن پاسخ باید بین ۲ تا ۱۰۰۰ کاراکتر باشد");
-    return this.questions.answerQuestion(id, parsed.data);
+    const question = await this.questions.answerQuestion(id, parsed.data);
+    await this.audit.record(request.user.sub, {
+      action: "question.answer",
+      entityType: "question",
+      entityId: question.id,
+      summary: "پاسخ فروشگاه برای پرسش ثبت شد",
+    });
+    return question;
   }
 }

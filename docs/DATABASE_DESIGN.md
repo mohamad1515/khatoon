@@ -21,6 +21,12 @@
 - قیدهای CHECK برای وضعیت‌های مجاز و طول پاسخ (۲ تا ۱۰۰۰ کاراکتر در صورت وجود)
 - مجوزهای `questions.read` و `questions.moderate` در migration به Admin و Super Admin داده می‌شوند
 
+## گزارش تغییرات مدیریتی — پیاده‌سازی فاز ۷
+- `admin_audit_logs`: شناسه UUID، `actor_id` ارجاع اختیاری به کاربر (با حذف کاربر `null` می‌شود)، snapshot نام و ایمیل کاربر مدیر، کلید عملیات (`action`)، نوع و شناسهٔ موجودیت (`entity_type`، `entity_id`)، شرح عملیات (`summary`) و زمان ایجاد
+- index روی `created_at` برای فهرست صفحه‌بندی‌شده و index روی `action`
+- قید CHECK برای حداقل طول `action` و `summary`
+- مجوز `audit.read` در migration به Admin و Super Admin داده می‌شود
+
 ## سایر حوزه‌ها
 - نشست/refresh_tokens و addresses
 - کاتالوگ، موجودی، تعاملات، سفارش و محتوا مطابق فهرست زیرساختی ادامه خواهند یافت.

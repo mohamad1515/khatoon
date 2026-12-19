@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Request, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import {
   catalogCategoryWriteSchema,
@@ -6,15 +6,22 @@ import {
   catalogProductsQuerySchema,
   catalogSubcategoryWriteSchema,
 } from "@khatoon/shared";
+import type { Request as ExpressRequest } from "express";
 import { CatalogService } from "./catalog.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PermissionGuard } from "../auth/permission.guard";
 import { RequirePermission } from "../auth/permission.decorator";
+import { AuditService } from "../audit/audit.service";
+
+type AdminRequest = ExpressRequest & { user: { sub: string } };
 
 @ApiTags("catalog")
 @Controller()
 export class CatalogController {
-  constructor(private readonly catalog: CatalogService) {}
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get("categories")
   @ApiOperation({ summary: "List catalog categories and subcategories" })
@@ -54,76 +61,125 @@ export class CatalogController {
   @RequirePermission("categories.create")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Create a catalog category" })
-  createCategory(@Body() body: unknown) {
-    return this.catalog.createCategory(catalogCategoryWriteSchema.parse(body));
+  async createCategory(@Request() request: AdminRequest, @Body() body: unknown) {
+    const category = await this.catalog.createCategory(catalogCategoryWriteSchema.parse(body));
+    await this.audit.record(request.user.sub, {
+      action: "category.create",
+      entityType: "category",
+      entityId: category.slug,
+      summary: `دستهٔ «${category.name}» (${category.slug}) ایجاد شد`,
+    });
+    return category;
   }
 
   @Put("admin/catalog/categories/:slug")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("categories.update")
   @ApiBearerAuth()
-  updateCategory(@Param("slug") slug: string, @Body() body: unknown) {
+  async updateCategory(@Request() request: AdminRequest, @Param("slug") slug: string, @Body() body: unknown) {
     const input = catalogCategoryWriteSchema.parse(body);
-    return this.catalog.updateCategory(slug, {
+    const category = await this.catalog.updateCategory(slug, {
       name: input.name,
       tone: input.tone,
       symbol: input.symbol,
       sortOrder: input.sortOrder,
     });
+    await this.audit.record(request.user.sub, {
+      action: "category.update",
+      entityType: "category",
+      entityId: category.slug,
+      summary: `دستهٔ «${category.name}» (${category.slug}) به‌روزرسانی شد`,
+    });
+    return category;
   }
 
   @Delete("admin/catalog/categories/:slug")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("categories.delete")
   @ApiBearerAuth()
-  deleteCategory(@Param("slug") slug: string) {
-    return this.catalog.deleteCategory(slug);
+  async deleteCategory(@Request() request: AdminRequest, @Param("slug") slug: string) {
+    const result = await this.catalog.deleteCategory(slug);
+    await this.audit.record(request.user.sub, {
+      action: "category.delete",
+      entityType: "category",
+      entityId: slug,
+      summary: `دستهٔ «${slug}» حذف شد`,
+    });
+    return result;
   }
 
   @Post("admin/catalog/subcategories")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("categories.create")
   @ApiBearerAuth()
-  createSubcategory(@Body() body: unknown) {
-    return this.catalog.createSubcategory(catalogSubcategoryWriteSchema.parse(body));
+  async createSubcategory(@Request() request: AdminRequest, @Body() body: unknown) {
+    const subcategory = await this.catalog.createSubcategory(catalogSubcategoryWriteSchema.parse(body));
+    await this.audit.record(request.user.sub, {
+      action: "subcategory.create",
+      entityType: "subcategory",
+      entityId: subcategory.slug,
+      summary: `زیردستهٔ «${subcategory.name}» (${subcategory.slug}) ایجاد شد`,
+    });
+    return subcategory;
   }
 
   @Put("admin/catalog/subcategories/:slug")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("categories.update")
   @ApiBearerAuth()
-  updateSubcategory(@Param("slug") slug: string, @Body() body: unknown) {
+  async updateSubcategory(@Request() request: AdminRequest, @Param("slug") slug: string, @Body() body: unknown) {
     const input = catalogSubcategoryWriteSchema.parse(body);
-    return this.catalog.updateSubcategory(slug, {
+    const subcategory = await this.catalog.updateSubcategory(slug, {
       categorySlug: input.categorySlug,
       name: input.name,
       sortOrder: input.sortOrder,
     });
+    await this.audit.record(request.user.sub, {
+      action: "subcategory.update",
+      entityType: "subcategory",
+      entityId: subcategory.slug,
+      summary: `زیردستهٔ «${subcategory.name}» (${subcategory.slug}) به‌روزرسانی شد`,
+    });
+    return subcategory;
   }
 
   @Delete("admin/catalog/subcategories/:slug")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("categories.delete")
   @ApiBearerAuth()
-  deleteSubcategory(@Param("slug") slug: string) {
-    return this.catalog.deleteSubcategory(slug);
+  async deleteSubcategory(@Request() request: AdminRequest, @Param("slug") slug: string) {
+    const result = await this.catalog.deleteSubcategory(slug);
+    await this.audit.record(request.user.sub, {
+      action: "subcategory.delete",
+      entityType: "subcategory",
+      entityId: slug,
+      summary: `زیردستهٔ «${slug}» حذف شد`,
+    });
+    return result;
   }
 
   @Post("admin/catalog/products")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("products.create")
   @ApiBearerAuth()
-  createProduct(@Body() body: unknown) {
-    return this.catalog.createProduct(catalogProductWriteSchema.parse(body));
+  async createProduct(@Request() request: AdminRequest, @Body() body: unknown) {
+    const product = await this.catalog.createProduct(catalogProductWriteSchema.parse(body));
+    await this.audit.record(request.user.sub, {
+      action: "product.create",
+      entityType: "product",
+      entityId: product.slug,
+      summary: `محصول «${product.name}» (${product.slug}) ایجاد شد`,
+    });
+    return product;
   }
 
   @Patch("admin/catalog/products/:slug")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("products.update")
   @ApiBearerAuth()
-  updateProduct(@Param("slug") slug: string, @Body() body: unknown) {
+  async updateProduct(@Request() request: AdminRequest, @Param("slug") slug: string, @Body() body: unknown) {
     const input = catalogProductWriteSchema.parse(body);
-    return this.catalog.updateProduct(slug, {
+    const product = await this.catalog.updateProduct(slug, {
       name: input.name,
       subcategorySlug: input.subcategorySlug,
       priceToman: input.priceToman,
@@ -138,13 +194,27 @@ export class CatalogController {
       isPublished: input.isPublished,
       sortOrder: input.sortOrder,
     });
+    await this.audit.record(request.user.sub, {
+      action: "product.update",
+      entityType: "product",
+      entityId: product.slug,
+      summary: `محصول «${product.name}» (${product.slug}) به‌روزرسانی شد`,
+    });
+    return product;
   }
 
   @Delete("admin/catalog/products/:slug")
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission("products.delete")
   @ApiBearerAuth()
-  deleteProduct(@Param("slug") slug: string) {
-    return this.catalog.deleteProduct(slug);
+  async deleteProduct(@Request() request: AdminRequest, @Param("slug") slug: string) {
+    const result = await this.catalog.deleteProduct(slug);
+    await this.audit.record(request.user.sub, {
+      action: "product.delete",
+      entityType: "product",
+      entityId: slug,
+      summary: `محصول «${slug}» حذف شد`,
+    });
+    return result;
   }
 }

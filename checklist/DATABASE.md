@@ -12,5 +12,6 @@
 - refresh session
 - نظرات و امتیاز محصولات (`0010_new_jimmy_woo.sql`)
 - پرسش و پاسخ محصولات، پاسخ فروشگاه و مجوزهای `questions.read` / `questions.moderate` (`0011_lame_lionheart.sql`)
+- گزارش تغییرات مدیریتی `admin_audit_logs` و مجوز `audit.read` برای Admin و Super Admin (`0012_gifted_spyke.sql`)
 
 SQLهای هر migration در پوشهٔ `backend/drizzle` نگهداری می‌شوند. با Docker فعال اجرا: `pnpm db:migrate`.

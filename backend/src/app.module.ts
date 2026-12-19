@@ -8,5 +8,6 @@ import { OrdersModule } from "./orders/orders.module";
 import { AdminModule } from "./admin/admin.module";
 import { ReviewsModule } from "./reviews/reviews.module";
 import { QuestionsModule } from "./questions/questions.module";
-@Module({ imports: [DatabaseModule, AuthModule, CatalogModule, CartModule, OrdersModule, AdminModule, ReviewsModule, QuestionsModule], controllers: [HealthController] })
+import { AuditModule } from "./audit/audit.module";
+@Module({ imports: [DatabaseModule, AuthModule, CatalogModule, CartModule, OrdersModule, AdminModule, ReviewsModule, QuestionsModule, AuditModule], controllers: [HealthController] })
 export class AppModule {}

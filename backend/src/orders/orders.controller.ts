@@ -5,6 +5,7 @@ import type { Request as ExpressRequest } from "express";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PermissionGuard } from "../auth/permission.guard";
 import { RequirePermission } from "../auth/permission.decorator";
+import { AuditService } from "../audit/audit.service";
 import { OrdersService } from "./orders.service";
 
 @ApiTags("orders")
@@ -12,7 +13,10 @@ import { OrdersService } from "./orders.service";
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class OrdersController {
-  constructor(private readonly orders: OrdersService) {}
+  constructor(
+    private readonly orders: OrdersService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get("me/addresses")
   getAddresses(@Request() request: ExpressRequest & { user: { sub: string } }) {
@@ -50,7 +54,18 @@ export class OrdersController {
   @Patch("admin/orders/:id/status")
   @UseGuards(PermissionGuard)
   @RequirePermission("orders.update")
-  updateStatus(@Param("id") id: string, @Body() body: unknown) {
-    return this.orders.updateOrderStatus(id, orderStatusUpdateSchema.parse(body));
+  async updateStatus(
+    @Request() request: ExpressRequest & { user: { sub: string } },
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const order = await this.orders.updateOrderStatus(id, orderStatusUpdateSchema.parse(body));
+    await this.audit.record(request.user.sub, {
+      action: "order.status.update",
+      entityType: "order",
+      entityId: order.id,
+      summary: `سفارش ${order.orderNumber} به وضعیت «${order.status}» و پرداخت «${order.paymentStatus}» تغییر کرد`,
+    });
+    return order;
   }
 }

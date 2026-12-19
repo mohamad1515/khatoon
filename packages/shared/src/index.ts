@@ -123,8 +123,10 @@ export const checkoutInputSchema = z.object({
 export type AddressInput = z.infer<typeof addressInputSchema>;
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
 
+export const orderStatusSchema = z.enum(["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled"]);
+export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export const orderStatusUpdateSchema = z.object({
-  status: z.enum(["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled"]),
+  status: orderStatusSchema,
   paymentStatus: z.enum(["unpaid", "paid", "refunded", "failed"]).optional(),
   carrier: z.string().trim().min(2).max(120).optional(),
   trackingNumber: z.string().trim().min(3).max(120).optional(),
@@ -210,3 +212,66 @@ export const questionModerationSchema = z.object({ status: questionStatusSchema 
 export type QuestionModeration = z.infer<typeof questionModerationSchema>;
 export const questionAnswerSchema = z.object({ answer: z.string().trim().min(2).max(1000) });
 export type QuestionAnswer = z.infer<typeof questionAnswerSchema>;
+
+export const adminDashboardSummarySchema = z.object({
+  userCount: z.number().int().nonnegative(),
+  orderCount: z.number().int().nonnegative(),
+  paidRevenueToman: z.number().int().nonnegative(),
+  pendingOrderCount: z.number().int().nonnegative(),
+  lowStockCount: z.number().int().nonnegative(),
+});
+export type AdminDashboardSummary = z.infer<typeof adminDashboardSummarySchema>;
+export const adminDashboardSalesPointSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  revenueToman: z.number().int().nonnegative(),
+  orderCount: z.number().int().nonnegative(),
+});
+export type AdminDashboardSalesPoint = z.infer<typeof adminDashboardSalesPointSchema>;
+export const adminDashboardOrderStatusSchema = z.object({
+  status: orderStatusSchema,
+  count: z.number().int().nonnegative(),
+});
+export type AdminDashboardOrderStatus = z.infer<typeof adminDashboardOrderStatusSchema>;
+export const adminDashboardRecentOrderSchema = z.object({
+  id: z.uuid(),
+  orderNumber: z.string().min(1),
+  customerName: z.string().nullable(),
+  totalToman: z.number().int().nonnegative(),
+  status: orderStatusSchema,
+  createdAt: z.iso.datetime(),
+});
+export type AdminDashboardRecentOrder = z.infer<typeof adminDashboardRecentOrderSchema>;
+export const adminDashboardSchema = z.object({
+  summary: adminDashboardSummarySchema,
+  pendingReviewCount: z.number().int().nonnegative(),
+  pendingQuestionCount: z.number().int().nonnegative(),
+  salesTrend: z.array(adminDashboardSalesPointSchema),
+  orderStatuses: z.array(adminDashboardOrderStatusSchema),
+  recentOrders: z.array(adminDashboardRecentOrderSchema),
+});
+export type AdminDashboard = z.infer<typeof adminDashboardSchema>;
+
+export const auditLogsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+export type AuditLogsQuery = z.infer<typeof auditLogsQuerySchema>;
+export const auditLogSchema = z.object({
+  id: z.uuid(),
+  actorId: z.uuid().nullable(),
+  actorName: z.string().min(1),
+  actorEmail: z.string().min(1),
+  action: z.string().min(1),
+  entityType: z.string().min(1),
+  entityId: z.string().nullable(),
+  summary: z.string(),
+  createdAt: z.iso.datetime(),
+});
+export type AuditLog = z.infer<typeof auditLogSchema>;
+export const auditLogsResponseSchema = z.object({
+  logs: z.array(auditLogSchema),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().min(1),
+  limit: z.number().int().min(1),
+});
+export type AuditLogsResponse = z.infer<typeof auditLogsResponseSchema>;

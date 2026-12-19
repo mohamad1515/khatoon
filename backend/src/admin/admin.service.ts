@@ -1,10 +1,13 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { eq, sql } from "drizzle-orm";
+import { desc, eq, gte, sql } from "drizzle-orm";
 import { DATABASE } from "../db/database.module";
 import type { AppDatabase } from "../db/database";
 import { users } from "../users/users.schema";
 import { roles, userRoles } from "../roles/roles.schema";
 import { coupons, orders, inventoryItems } from "../orders/orders.schema";
+import { productReviews } from "../reviews/reviews.schema";
+import { productQuestions } from "../questions/questions.schema";
+import { buildOrderStatusSummary, buildSalesTrend, getTrendStartDate } from "./dashboard-rules";
 
 @Injectable()
 export class AdminService {
@@ -105,6 +108,55 @@ export class AdminService {
       paidRevenueToman: paidRevenue.value,
       pendingOrderCount: pendingCount.value,
       lowStockCount: lowStockCount.value,
+    };
+  }
+
+  async getReportDashboard() {
+    const summary = await this.getReportSummary();
+    const now = new Date();
+    const trendStart = getTrendStartDate(now);
+    const trendRows = await this.db
+      .select({
+        day: sql<string>`to_char(${orders.createdAt} at time zone 'UTC', 'YYYY-MM-DD')`,
+        revenueToman: sql<number>`coalesce(sum(case when ${orders.paymentStatus} = 'paid' then ${orders.totalToman} else 0 end), 0)::int`,
+        orderCount: sql<number>`count(*)::int`,
+      })
+      .from(orders)
+      .where(gte(orders.createdAt, trendStart))
+      .groupBy(sql`to_char(${orders.createdAt} at time zone 'UTC', 'YYYY-MM-DD')`);
+    const statusRows = await this.db
+      .select({ status: orders.status, count: sql<number>`count(*)::int` })
+      .from(orders)
+      .groupBy(orders.status);
+    const recentOrders = await this.db
+      .select({
+        id: orders.id,
+        orderNumber: orders.orderNumber,
+        customerName: users.fullName,
+        totalToman: orders.totalToman,
+        status: orders.status,
+        createdAt: orders.createdAt,
+      })
+      .from(orders)
+      .leftJoin(users, eq(orders.userId, users.id))
+      .orderBy(desc(orders.createdAt))
+      .limit(5);
+    const [pendingReviews] = await this.db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(productReviews)
+      .where(eq(productReviews.status, "pending"));
+    const [pendingQuestions] = await this.db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(productQuestions)
+      .where(eq(productQuestions.status, "pending"));
+
+    return {
+      summary,
+      pendingReviewCount: pendingReviews.value,
+      pendingQuestionCount: pendingQuestions.value,
+      salesTrend: buildSalesTrend(trendRows, now),
+      orderStatuses: buildOrderStatusSummary(statusRows),
+      recentOrders,
     };
   }
 

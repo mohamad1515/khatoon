@@ -5,12 +5,16 @@ import type { Request as ExpressRequest } from "express";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PermissionGuard } from "../auth/permission.guard";
 import { RequirePermission } from "../auth/permission.decorator";
+import { AuditService } from "../audit/audit.service";
 import { ReviewsService } from "./reviews.service";
 
 @ApiTags("reviews")
 @Controller()
 export class ReviewsController {
-  constructor(private readonly reviews: ReviewsService) {}
+  constructor(
+    private readonly reviews: ReviewsService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Get("products/:slug/reviews")
   @ApiOperation({ summary: "List approved reviews and rating summary for a published product" })
@@ -44,7 +48,18 @@ export class ReviewsController {
   @RequirePermission("reviews.moderate")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Approve or reject a review" })
-  updateReviewStatus(@Param("id") id: string, @Body() body: unknown) {
-    return this.reviews.updateReviewStatus(id, reviewModerationSchema.parse(body));
+  async updateReviewStatus(
+    @Request() request: ExpressRequest & { user: { sub: string } },
+    @Param("id") id: string,
+    @Body() body: unknown,
+  ) {
+    const review = await this.reviews.updateReviewStatus(id, reviewModerationSchema.parse(body));
+    await this.audit.record(request.user.sub, {
+      action: "review.status.update",
+      entityType: "review",
+      entityId: review.id,
+      summary: `وضعیت نظر به «${review.status}» تغییر کرد`,
+    });
+    return review;
   }
 }

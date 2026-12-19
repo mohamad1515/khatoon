@@ -2,6 +2,7 @@
 
 - Metadata قدیمی Drizzle همگام شد و migration‌های جدید با snapshotهای تمیز تولید می‌شوند. اجرای migration روی PostgreSQL محلی Docker در این محیط تأیید نشده است؛ `pnpm db:migrate` روی PostgreSQL ابری Render موفق بود (۱۱ migration، ۲۲ جدول).
 - Migration `0011_lame_lionheart.sql` برای جدول پرسش و پاسخ محصولات و مجوزهای `questions.read` / `questions.moderate` تولید و روی PostgreSQL ابری Render اعمال شد.
+- Migration `0012_gifted_spyke.sql` برای جدول `admin_audit_logs` و مجوز `audit.read` تولید و روی PostgreSQL ابری Render اعمال شد (۱۳ migration، ۲۳ جدول).
 - Migration 0009 برای جدول کوپن‌ها و تخفیف سفارش تولید و روی PostgreSQL ابری Render اعمال شد.
 - اطلاعات اولیهٔ کاتالوگ دیگر به‌صورت خودکار وارد نمی‌شود؛ داده‌ها باید از پنل مدیریت ثبت شوند.
 - UI محصول و دسته از تصویر واقعی در صورت ثبت `image_url` استفاده می‌کند؛ فایل‌های واقعی فعلاً در کاتالوگ وجود ندارند.

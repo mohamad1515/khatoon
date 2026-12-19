@@ -116,13 +116,15 @@ export default function AccountPage() {
         <section className="card" aria-labelledby="admin-title">
           <h2 id="admin-title" className="card-title">مدیریت فروشگاه</h2>
           <div className="admin-row-actions">
-            <Link className="btn btn--sm" href="/admin/catalog">مدیریت کاتالوگ</Link>
+            <Link className="btn btn--sm" href="/admin">داشبورد مدیریت</Link>
+            <Link className="btn btn--secondary btn--sm" href="/admin/catalog">مدیریت کاتالوگ</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/orders">مدیریت سفارش‌ها</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/users">مدیریت کاربران</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/reports">گزارش‌ها</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/coupons">کوپن و تخفیف</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/reviews">مدیریت نظرات</Link>
             <Link className="btn btn--secondary btn--sm" href="/admin/questions">مدیریت پرسش‌ها</Link>
+            <Link className="btn btn--secondary btn--sm" href="/admin/audit-logs">گزارش تغییرات</Link>
           </div>
         </section>
       )}
