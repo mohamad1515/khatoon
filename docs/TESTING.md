@@ -30,5 +30,6 @@
 
 ## اجرا
 - تست‌های واحد بک‌اند: `pnpm --filter @khatoon/api test`
-- بررسی کامل محلی (typecheck، lint و تست): `pnpm verify`
+- تست‌های اعتبارسنجی Schemaهای مشترک: `pnpm --filter @khatoon/shared test`
+- بررسی کامل محلی (typecheck، lint و همهٔ تست‌ها): `pnpm verify`
 - در CI، گردش‌کار `.github/workflows/ci.yml` این مراحل را همراه با `pnpm build` اجرا می‌کند.
