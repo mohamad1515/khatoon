@@ -19,7 +19,9 @@
 - [x] صفحهٔ تنظیمات فروشگاه (`/admin/settings`): جدول تک‌سطری `store_settings`، API مدیریتی `GET/PATCH /api/v1/admin/settings` با مجوز `settings.read`/`settings.update` و ثبت `settings.update` در Audit Log
 - [x] API عمومی `GET /api/v1/settings/public` و اتصال تنظیمات به ویترین: هزینهٔ ارسال و آستانهٔ ارسال رایگان در Checkout، نمایش تماس/نشانی/شبکه‌های اجتماعی و متن دربارهٔ ما در فوتر و نوار حالت تعمیر
 - [x] migration `0013_lively_korvac.sql` و تست واحد قواعد هزینهٔ ارسال (`backend/test/settings/settings-rules.test.cjs`)
-- [ ] مدیریت محتوا و بنرهای کمپین — نیازمند تصمیم مالک دربارهٔ ساختار محتوا و فایل‌های تبلیغاتی
+- [x] مدیریت محتوا و بنرهای کمپین (`/admin/banners`): جدول `campaign_banners` با جایگاه‌های `home-strip` و `home-campaign`، بازهٔ نمایش، ترتیب و وضعیت فعال؛ API مدیریتی با مجوز `content.read`/`content.update` و ثبت `banner.create`/`banner.update`/`banner.delete` در Audit Log
+- [x] API عمومی `GET /api/v1/banners` و نمایش بنرها در صفحهٔ اصلی (نوار تبلیغاتی + جایگزینی کمپین‌های مدیریت‌شده با fallback به کمپین‌های ثابت)
+- [x] migration `0014_real_saracen.sql` (جدول `campaign_banners` و مجوزهای `content.read`/`content.update`) و تست واحد قواعد نمایش بنر (`backend/test/content/banner-rules.test.cjs`)
 
 ## گزارش‌ها و Audit Logs
 - [x] تصمیم ثبت Audit Log برای عملیات حساس مدیریتی و افزودن مجوز `audit.read` به Admin و Super Admin
@@ -32,4 +34,4 @@
 - [x] اعمال migration روی PostgreSQL ابری Render و بررسی جدول و مجوز `audit.read`
 - [x] بررسی زندهٔ API: پاسخ ۴۰۳ برای کاربر عادی، داشبورد ۲۰۰ با ۱۴ روز سری زمانی، ثبت `coupon.create` و `coupon.update` برای مدیر و صفحه‌بندی گزارش تغییرات
 
-وضعیت: داشبورد مدیریت، Audit Logs و صفحهٔ تنظیمات فروشگاه کامل شدند (migrationهای `0012_gifted_spyke.sql` و `0013_lively_korvac.sql`؛ ۲۵ تست واحد موفق شامل ۵ تست جدید هزینهٔ ارسال). مدیریت محتوا/بنر نیازمند تصمیم مالک است. اعمال migration `0013` روی PostgreSQL ابری هنوز انجام نشده است.
+وضعیت: تمام موارد فاز ۷ کامل شدند (migrationهای `0012` تا `0014`؛ ۲۹ تست واحد موفق). اعمال migrationهای `0013` و `0014` روی PostgreSQL ابری هنوز انجام نشده است.

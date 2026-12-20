@@ -27,6 +27,11 @@
 - قید CHECK برای حداقل طول `action` و `summary`
 - مجوز `audit.read` در migration به Admin و Super Admin داده می‌شود
 
+## محتوای بنرهای کمپین — پیاده‌سازی فاز ۷
+- `campaign_banners`: شناسه UUID، عنوان، زیرعنوان، `image_url`، `link_url`، `link_label`، جایگاه (`home-strip`/`home-campaign`)، رنگ اختیاری `tone`، `sort_order`، وضعیت فعال، بازهٔ نمایش `starts_at`/`ends_at` و زمان‌های ایجاد/به‌روزرسانی
+- index روی `(placement, sort_order)` و `is_active`؛ قیدهای CHECK برای جایگاه معتبر، فرمت رنگ، ترتیب نامنفی و بازهٔ زمانی معتبر
+- مجوزهای `content.read`/`content.update` در migration به Admin و Super Admin داده می‌شوند
+
 ## تنظیمات فروشگاه — پیاده‌سازی فاز ۷
 - `store_settings`: جدول تک‌سطری با کلید ثابت `store`، نام و شعار فروشگاه، `shipping_cost_toman` و آستانهٔ اختیاری `free_shipping_threshold_toman`، اطلاعات تماس/نشانی، نشانی شبکه‌های اجتماعی، متن دربارهٔ ما/قوانین، وضعیت فروش (`is_store_enabled`) و پیام حالت تعمیر
 - قید CHECK برای تک‌سطری بودن (کلید فقط `store`) و نامنفی بودن هزینه‌ها

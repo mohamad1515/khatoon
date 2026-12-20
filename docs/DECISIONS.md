@@ -31,3 +31,7 @@
 ## Ecommerce store context
 
 The current storefront is a Persian home-food and condiments shop, not a cosmetics store. Product UX work follows `docs/UI_PRODUCT_EXPERIENCE.md` and includes spices, blends, tomato pastes, prepared herbs, and cooked vegetables.
+
+## 2026-12-20 — ساختار محتوا و بنرهای کمپین
+
+بنرهای تبلیغاتی در جدول `campaign_banners` نگهداری می‌شوند و هر بنر یک جایگاه دارد: `home-strip` (نوار تبلیغاتی زیر هیرو) و `home-campaign` (کارت‌های کمپین صفحهٔ اصلی). نمایش بنرها بر اساس `is_active`، بازهٔ `starts_at`/`ends_at` و ترتیب `sort_order` است و فقط بنرهای فعال و در بازهٔ زمانی از `GET /api/v1/banners` برگردانده می‌شوند. تصویر بنر از نشانی `image_url` خوانده می‌شود (سامانهٔ آپلود فایل جداگانه تصمیم‌گیری می‌شود) و در نبود بنرهای مدیریت‌شده برای `home-campaign`، کمپین‌های ثابت فعلی صفحهٔ اصلی نمایش داده می‌شوند. مدیریت بنرها با مجوزهای `content.read`/`content.update` و ثبت `banner.*` در Audit Log انجام می‌شود.

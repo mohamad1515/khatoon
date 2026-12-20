@@ -16,6 +16,7 @@
 - inventory.read / inventory.adjust
 - reports.read / reports.export
 - audit.read
+- content.read / content.update
 - settings.read / settings.update
 - roles.read / roles.manage
 

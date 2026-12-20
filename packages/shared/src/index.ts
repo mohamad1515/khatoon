@@ -330,3 +330,70 @@ export const publicStoreSettingsSchema = z.object({
   maintenanceMessage: z.string().nullable(),
 });
 export type PublicStoreSettings = z.infer<typeof publicStoreSettingsSchema>;
+
+export const bannerPlacementSchema = z.enum(["home-strip", "home-campaign"]);
+export type BannerPlacement = z.infer<typeof bannerPlacementSchema>;
+
+const bannerLinkUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(500)
+  .refine(
+    (value) => value.startsWith("/") || value.startsWith("#") || /^https?:\/\//.test(value),
+    { message: "نشانی پیوند باید نسبی (/) یا با http یا https باشد" },
+  );
+
+export const campaignBannerSchema = z.object({
+  id: z.uuid(),
+  title: z.string().min(1),
+  subtitle: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+  linkUrl: z.string().nullable(),
+  linkLabel: z.string().nullable(),
+  placement: bannerPlacementSchema,
+  tone: z.string().nullable(),
+  sortOrder: z.number().int().nonnegative(),
+  isActive: z.boolean(),
+  startsAt: z.iso.datetime().nullable(),
+  endsAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type CampaignBanner = z.infer<typeof campaignBannerSchema>;
+export const campaignBannersSchema = z.array(campaignBannerSchema);
+
+export const campaignBannerWriteSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  subtitle: z.string().trim().min(1).max(400).nullable().optional(),
+  imageUrl: z.url().nullable().optional(),
+  linkUrl: bannerLinkUrlSchema.nullable().optional(),
+  linkLabel: z.string().trim().min(1).max(80).nullable().optional(),
+  placement: bannerPlacementSchema,
+  tone: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  sortOrder: z.number().int().min(0).default(0),
+  isActive: z.boolean().default(true),
+  startsAt: z.string().datetime().nullable().optional(),
+  endsAt: z.string().datetime().nullable().optional(),
+});
+export type CampaignBannerWrite = z.infer<typeof campaignBannerWriteSchema>;
+
+export const campaignBannerUpdateSchema = z.object({
+  title: z.string().trim().min(3).max(160).optional(),
+  subtitle: z.string().trim().min(1).max(400).nullable().optional(),
+  imageUrl: z.url().nullable().optional(),
+  linkUrl: bannerLinkUrlSchema.nullable().optional(),
+  linkLabel: z.string().trim().min(1).max(80).nullable().optional(),
+  placement: bannerPlacementSchema.optional(),
+  tone: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  sortOrder: z.number().int().min(0).optional(),
+  isActive: z.boolean().optional(),
+  startsAt: z.string().datetime().nullable().optional(),
+  endsAt: z.string().datetime().nullable().optional(),
+});
+export type CampaignBannerUpdate = z.infer<typeof campaignBannerUpdateSchema>;
+
+export const bannersQuerySchema = z.object({
+  placement: bannerPlacementSchema.optional(),
+});
+export type BannersQuery = z.infer<typeof bannersQuerySchema>;
