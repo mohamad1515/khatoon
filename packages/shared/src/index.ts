@@ -275,3 +275,58 @@ export const auditLogsResponseSchema = z.object({
   limit: z.number().int().min(1),
 });
 export type AuditLogsResponse = z.infer<typeof auditLogsResponseSchema>;
+
+export const storeSettingsSchema = z.object({
+  storeName: z.string().min(1),
+  tagline: z.string().nullable(),
+  shippingCostToman: z.number().int().nonnegative(),
+  freeShippingThresholdToman: z.number().int().nonnegative().nullable(),
+  contactPhone: z.string().nullable(),
+  contactEmail: z.string().nullable(),
+  address: z.string().nullable(),
+  instagramUrl: z.string().nullable(),
+  telegramUrl: z.string().nullable(),
+  whatsappUrl: z.string().nullable(),
+  aboutText: z.string().nullable(),
+  termsText: z.string().nullable(),
+  isStoreEnabled: z.boolean(),
+  maintenanceMessage: z.string().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+export type StoreSettings = z.infer<typeof storeSettingsSchema>;
+
+export const storeSettingsUpdateSchema = z.object({
+  storeName: z.string().trim().min(1).max(120).optional(),
+  tagline: z.string().trim().min(1).max(200).nullable().optional(),
+  shippingCostToman: z.number().int().min(0).max(1_000_000_000).optional(),
+  freeShippingThresholdToman: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
+  contactPhone: z.string().trim().min(3).max(32).nullable().optional(),
+  contactEmail: z.email().nullable().optional(),
+  address: z.string().trim().min(3).max(500).nullable().optional(),
+  instagramUrl: z.url().nullable().optional(),
+  telegramUrl: z.url().nullable().optional(),
+  whatsappUrl: z.url().nullable().optional(),
+  aboutText: z.string().trim().min(1).nullable().optional(),
+  termsText: z.string().trim().min(1).nullable().optional(),
+  isStoreEnabled: z.boolean().optional(),
+  maintenanceMessage: z.string().trim().min(1).max(500).nullable().optional(),
+});
+export type StoreSettingsUpdate = z.infer<typeof storeSettingsUpdateSchema>;
+
+export const publicStoreSettingsSchema = z.object({
+  storeName: z.string().min(1),
+  tagline: z.string().nullable(),
+  contactPhone: z.string().nullable(),
+  contactEmail: z.string().nullable(),
+  address: z.string().nullable(),
+  instagramUrl: z.string().nullable(),
+  telegramUrl: z.string().nullable(),
+  whatsappUrl: z.string().nullable(),
+  aboutText: z.string().nullable(),
+  termsText: z.string().nullable(),
+  shippingCostToman: z.number().int().nonnegative(),
+  freeShippingThresholdToman: z.number().int().nonnegative().nullable(),
+  isStoreEnabled: z.boolean(),
+  maintenanceMessage: z.string().nullable(),
+});
+export type PublicStoreSettings = z.infer<typeof publicStoreSettingsSchema>;

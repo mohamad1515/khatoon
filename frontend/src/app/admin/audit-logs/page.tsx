@@ -12,6 +12,7 @@ const actionLabels: Record<string, string> = {
   "user.roles.update": "تغییر نقش کاربر",
   "coupon.create": "ایجاد کوپن",
   "coupon.update": "به‌روزرسانی کوپن",
+  "settings.update": "به‌روزرسانی تنظیمات فروشگاه",
   "order.status.update": "تغییر وضعیت سفارش",
   "product.create": "ایجاد محصول",
   "product.update": "به‌روزرسانی محصول",
@@ -30,6 +31,7 @@ const actionLabels: Record<string, string> = {
 const entityLabels: Record<string, string> = {
   user: "کاربر",
   coupon: "کوپن",
+  settings: "تنظیمات فروشگاه",
   order: "سفارش",
   product: "محصول",
   category: "دسته",

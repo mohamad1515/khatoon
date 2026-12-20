@@ -82,6 +82,10 @@
 .footer-grid nav { display: grid; align-content: start; gap: var(--space-2); font-size: var(--fs-sm); }
 .footer-grid h2 { margin-bottom: var(--space-2); font-size: var(--fs-base); color: var(--white); }
 .footer-bottom { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-5) 0; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: var(--fs-xs); color: rgb(255 255 255 / 0.6); }
+.footer-social { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-3); font-size: var(--fs-sm); }
+.footer-social a { text-decoration: underline; }
+.store-maintenance-notice { background: var(--gold); color: var(--green-900); }
+.store-maintenance-notice .container { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; justify-content: center; padding-block: var(--space-3); font-size: var(--fs-sm); }
 
 @media (max-width: 1024px) {
   .header-row { gap: var(--space-3); }

@@ -1,0 +1,20 @@
+CREATE TABLE "store_settings" (
+	"key" varchar(32) PRIMARY KEY DEFAULT 'store' NOT NULL,
+	"store_name" varchar(120) DEFAULT 'خاتون' NOT NULL,
+	"tagline" varchar(200),
+	"shipping_cost_toman" integer DEFAULT 0 NOT NULL,
+	"free_shipping_threshold_toman" integer,
+	"contact_phone" varchar(32),
+	"contact_email" varchar(320),
+	"address" varchar(500),
+	"instagram_url" varchar(300),
+	"telegram_url" varchar(300),
+	"whatsapp_url" varchar(300),
+	"about_text" text,
+	"terms_text" text,
+	"is_store_enabled" boolean DEFAULT true NOT NULL,
+	"maintenance_message" varchar(500),
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "store_settings_singleton" CHECK ("store_settings"."key" = 'store'),
+	CONSTRAINT "store_settings_costs_nonnegative" CHECK ("store_settings"."shipping_cost_toman" >= 0 and ("store_settings"."free_shipping_threshold_toman" is null or "store_settings"."free_shipping_threshold_toman" >= 0))
+);

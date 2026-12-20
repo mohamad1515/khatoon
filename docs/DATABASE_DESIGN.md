@@ -27,6 +27,11 @@
 - قید CHECK برای حداقل طول `action` و `summary`
 - مجوز `audit.read` در migration به Admin و Super Admin داده می‌شود
 
+## تنظیمات فروشگاه — پیاده‌سازی فاز ۷
+- `store_settings`: جدول تک‌سطری با کلید ثابت `store`، نام و شعار فروشگاه، `shipping_cost_toman` و آستانهٔ اختیاری `free_shipping_threshold_toman`، اطلاعات تماس/نشانی، نشانی شبکه‌های اجتماعی، متن دربارهٔ ما/قوانین، وضعیت فروش (`is_store_enabled`) و پیام حالت تعمیر
+- قید CHECK برای تک‌سطری بودن (کلید فقط `store`) و نامنفی بودن هزینه‌ها
+- API مدیریتی با `settings.read`/`settings.update` و API عمومی برای ویترین
+
 ## سایر حوزه‌ها
 - نشست/refresh_tokens و addresses
 - کاتالوگ، موجودی، تعاملات، سفارش و محتوا مطابق فهرست زیرساختی ادامه خواهند یافت.

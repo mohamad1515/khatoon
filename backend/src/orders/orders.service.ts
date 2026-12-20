@@ -9,6 +9,8 @@ import { cartItems, carts } from "../cart/cart.schema";
 import { addresses, coupons, inventoryItems, orderItems, orders, paymentAttempts, shipments } from "./orders.schema";
 import { users } from "../users/users.schema";
 import { getOrderStatusUpdateError } from "./order-status";
+import { resolveShippingCost } from "../settings/settings-rules";
+import { STORE_SETTINGS_KEY, storeSettings } from "../settings/settings.schema";
 
 @Injectable()
 export class OrdersService {
@@ -92,7 +94,19 @@ export class OrdersService {
       }
 
       const subtotal = snapshots.reduce((sum, item) => sum + item.lineTotalToman, 0);
-      const shippingCostToman = environmentSchema.parse(process.env).SHIPPING_COST_TOMAN;
+      const [settingsRow] = await tx
+        .select({
+          shippingCostToman: storeSettings.shippingCostToman,
+          freeShippingThresholdToman: storeSettings.freeShippingThresholdToman,
+        })
+        .from(storeSettings)
+        .where(eq(storeSettings.key, STORE_SETTINGS_KEY))
+        .limit(1);
+      const fallbackShippingCost = environmentSchema.parse(process.env).SHIPPING_COST_TOMAN;
+      const shippingCostToman = resolveShippingCost(subtotal, {
+        shippingCostToman: settingsRow?.shippingCostToman ?? fallbackShippingCost,
+        freeShippingThresholdToman: settingsRow?.freeShippingThresholdToman ?? null,
+      });
       let discountToman = 0;
       let couponCode: string | null = null;
       if (input.couponCode) {

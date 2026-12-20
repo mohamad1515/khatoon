@@ -11,5 +11,5 @@
 | `NEXT_PUBLIC_API_BASE_URL` | وب | نشانی REST API در مرورگر |
 | `ACCESS_TOKEN_SECRET` | API | کلید امضای access token و تأیید ایمیل |
 | `REFRESH_TOKEN_SECRET` | API | کلید امضای لینک بازیابی رمز |
-| `SHIPPING_COST_TOMAN` | API | هزینهٔ ثابت و سروری ارسال به تومان |
+| `SHIPPING_COST_TOMAN` | API | هزینهٔ ثابت و سروری ارسال به تومان (مقدار جایگزین وقتی تنظیمات فروشگاه ثبت نشده باشد) |
 | `POSTGRES_PASSWORD` | Compose | گذرواژه دیتابیس توسعه |

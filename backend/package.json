@@ -8,7 +8,7 @@
     "start": "node dist/main.js",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "nest build && node --test test/orders/order-status.test.cjs test/reviews/review-rules.test.cjs test/questions/question-rules.test.cjs test/admin/dashboard-rules.test.cjs test/audit/audit-log-rules.test.cjs",
+    "test": "nest build && node --test test/orders/order-status.test.cjs test/reviews/review-rules.test.cjs test/questions/question-rules.test.cjs test/admin/dashboard-rules.test.cjs test/audit/audit-log-rules.test.cjs test/settings/settings-rules.test.cjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

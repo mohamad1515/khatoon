@@ -8,6 +8,7 @@ const items = [
   { href: "/admin/catalog", label: "کاتالوگ" },
   { href: "/admin/orders", label: "سفارش‌ها" },
   { href: "/admin/coupons", label: "کوپن و تخفیف" },
+  { href: "/admin/settings", label: "تنظیمات فروشگاه" },
   { href: "/admin/reviews", label: "نظرات" },
   { href: "/admin/questions", label: "پرسش‌ها" },
   { href: "/admin/users", label: "کاربران" },
