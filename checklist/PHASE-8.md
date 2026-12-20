@@ -18,7 +18,7 @@
 
 ## Performance و SEO
 - [ ] اندازه‌گیری Performance در برابر اهداف
-- [ ] SEO نهایی و بررسی متادیتا
+- [x] SEO نهایی: `metadataBase`، canonical، OpenGraph/Twitter، `robots.txt`، `manifest.webmanifest`، JSON-LD (فروشگاه/سایت/محصول/مسیر) و noindex صفحات خصوصی
 - [ ] Visual regression برای صفحات کلیدی
 
 ## Logging و Monitoring
@@ -30,4 +30,4 @@
 ## Backup و Recovery
 - [ ] Backup خودکار دیتابیس و آزمون بازیابی
 
-وضعیت: CI/CD پایه و Logging ساختاریافتهٔ HTTP آماده شدند (۳۵ تست واحد موفق). سایر موارد فاز ۸ به زیرساخت و تصمیم‌های مالک وابسته‌اند.
+وضعیت: CI/CD پایه، Logging ساختاریافتهٔ HTTP و SEO نهایی آماده شدند (۳۵ تست واحد موفق). سایر موارد فاز ۸ به زیرساخت و تصمیم‌های مالک وابسته‌اند.

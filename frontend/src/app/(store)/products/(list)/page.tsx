@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { defaultOpenGraph, defaultTwitter } from "@/lib/seo";
 import { apiGet } from "@/lib/api";
 import { categoriesSchema, productsSchema, type CatalogCategory } from "@/lib/products";
 import { formatNumber } from "@/lib/format";
@@ -12,10 +13,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 const pageSize = 12;
 const sorts = ["featured", "name", "price-asc", "price-desc"];
 
+const listDescription = "مشاهدهٔ همهٔ محصولات کاتالوگ خاتون، با صفحه‌بندی و دسته‌بندی دقیق.";
+
 export const metadata: Metadata = {
   title: "همهٔ محصولات",
-  description: "مشاهدهٔ همهٔ محصولات کاتالوگ خاتون، با صفحه‌بندی و دسته‌بندی دقیق.",
+  description: listDescription,
   alternates: { canonical: "/products" },
+  openGraph: { ...defaultOpenGraph, title: "همهٔ محصولات", description: listDescription, url: "/products" },
+  twitter: { ...defaultTwitter, title: "همهٔ محصولات", description: listDescription },
 };
 
 export default async function AllProductsPage({

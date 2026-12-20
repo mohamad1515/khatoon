@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { apiGet } from "@/lib/api";
 import { categoriesSchema, productsSchema } from "@/lib/products";
+import { siteUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const baseUrl = siteUrl;
   const entries: MetadataRoute.Sitemap = [
     { url: baseUrl, changeFrequency: "weekly", priority: 1 },
   ];

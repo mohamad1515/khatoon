@@ -1,13 +1,21 @@
 export const dynamic = "force-dynamic";
 
 import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { campaignBannersSchema, type CampaignBanner } from "@khatoon/shared";
 import { apiGet } from "@/lib/api";
 import { categoriesSchema, productsSchema, type CatalogCategory, type Product } from "@/lib/products";
 import { formatNumber } from "@/lib/format";
+import { defaultOpenGraph, defaultTwitter, siteDescription, siteName, siteUrl } from "@/lib/seo";
 import { ProductCard } from "@/components/product-card";
 import { Icon } from "@/components/icons";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...defaultOpenGraph, url: "/" },
+  twitter: defaultTwitter,
+};
 
 export default async function Home() {
   let categories: CatalogCategory[] = [];
@@ -27,9 +35,27 @@ export default async function Home() {
   const photos = products.filter((product) => product.imageUrl).slice(0, 3);
   const heroStripBanners = banners.filter((banner) => banner.placement === "home-strip");
   const campaignBanners = banners.filter((banner) => banner.placement === "home-campaign");
+  const homeJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "OnlineStore", name: siteName, url: siteUrl, description: siteDescription },
+      {
+        "@type": "WebSite",
+        name: siteName,
+        url: siteUrl,
+        inLanguage: "fa-IR",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${siteUrl}/products?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }} />
       <section className="hero container" aria-labelledby="hero-title">
         <div className="hero-copy">
           <span className="eyebrow">از آشپزخانهٔ خاتون</span>

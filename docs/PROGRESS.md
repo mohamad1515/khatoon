@@ -54,6 +54,7 @@
 - CI/CD: workflow `.github/workflows/ci.yml` روی push به `main` و `pull_request` (نصب، typecheck، lint، تست بک‌اند و build) و اسکریپت محلی `pnpm verify` اضافه شد.
 - فایل `.env.example` مطابق متغیرهای مستند اضافه شد.
 - Logging ساختاریافتهٔ درخواست‌های HTTP (JSON + هدر `x-request-id`) و ثبت امن خطاهای سرور اضافه شد؛ جزئیات در `docs/LOGGING.md`.
+- SEO نهایی: `metadataBase`، canonical، OpenGraph/Twitter، `robots.txt`، `manifest.webmanifest`، JSON-LD فروشگاه/سایت/محصول/مسیر و noindex صفحات خصوصی اضافه شد؛ جزئیات در `docs/SEO.md`.
 
 ## کارهای پیش رو
 - درگاه پرداخت واقعی، Callback و Refund — به‌درخواست مالک فعلاً انجام نمی‌شود و پس از انتخاب Provider آغاز می‌شود

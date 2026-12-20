@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { defaultOpenGraph, defaultTwitter } from "@/lib/seo";
 import { apiGet } from "@/lib/api";
 import { productsSchema, type Product } from "@/lib/products";
 import { ProductPurchase } from "./product-purchase";
@@ -30,16 +31,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = await getProduct(slug);
   if (!product) return { title: "محصول پیدا نشد", robots: { index: false, follow: false } };
 
+  const description = product.description ?? `${product.name} در کاتالوگ محصولات خانگی خاتون؛ ${product.subcategoryName}.`;
   return {
     title: product.name,
-    description: product.description ?? `${product.name} در کاتالوگ محصولات خانگی خاتون؛ ${product.subcategoryName}.`,
+    description,
     alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
+      ...defaultOpenGraph,
       title: product.name,
-      description: product.description ?? `${product.name} از محصولات ${product.categoryName} خاتون`,
-      locale: "fa_IR",
-      type: "website",
+      description,
+      url: `/products/${product.slug}`,
       ...(product.imageUrl ? { images: [{ url: product.imageUrl, alt: product.name }] } : {}),
+    },
+    twitter: {
+      ...defaultTwitter,
+      title: product.name,
+      description,
+      ...(product.imageUrl ? { images: [product.imageUrl] } : {}),
     },
   };
 }

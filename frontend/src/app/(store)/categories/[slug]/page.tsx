@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { defaultOpenGraph, defaultTwitter } from "@/lib/seo";
 import { apiGet } from "@/lib/api";
 import { categoriesSchema, productsSchema, type CatalogCategory, type Product } from "@/lib/products";
 import { formatNumber } from "@/lib/format";
@@ -23,10 +24,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const category = (await getCategories())?.find((item) => item.slug === slug);
   if (!category) return { title: "دسته پیدا نشد", robots: { index: false, follow: false } };
+  const description = `خرید و مشاهدهٔ محصولات ${category.name} در فروشگاه خانگی خاتون.`;
   return {
     title: category.name,
-    description: `خرید و مشاهدهٔ محصولات ${category.name} در فروشگاه خانگی خاتون.`,
+    description,
     alternates: { canonical: `/categories/${category.slug}` },
+    openGraph: { ...defaultOpenGraph, title: category.name, description, url: `/categories/${category.slug}` },
+    twitter: { ...defaultTwitter, title: category.name, description },
   };
 }
 

@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { ToastViewport } from "@/components/toast";
+import { defaultOpenGraph, defaultTitle, defaultTwitter, siteDescription, siteName, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "خاتون | طعم خوبِ خانه", template: "%s | خاتون" },
-  description: "فروشگاه محصولات غذایی خانگی خاتون؛ ادویه‌های خوش‌عطر، رب و چاشنی، سبزی قرمه‌سبزی و مواد پخته با مواد اولیهٔ باکیفیت.",
-  openGraph: { title: "خاتون | طعم خوبِ خانه", description: "محصولات خانگی و چاشنی‌های باکیفیت خاتون.", locale: "fa_IR", type: "website" },
+  metadataBase: new URL(siteUrl),
+  title: { default: defaultTitle, template: `%s | ${siteName}` },
+  description: siteDescription,
+  applicationName: siteName,
+  robots: { index: true, follow: true },
+  openGraph: defaultOpenGraph,
+  twitter: defaultTwitter,
 };
 
 export const viewport: Viewport = {

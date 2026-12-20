@@ -1,9 +1,12 @@
 export const dynamic = "force-dynamic";
 
+import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { apiGet } from "@/lib/api";
 import { productsSchema, type Product } from "@/lib/products";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   const products: Product[] = await apiGet("/products?pageSize=12", productsSchema).catch(() => []);
