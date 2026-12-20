@@ -34,3 +34,10 @@
 - تست‌های کامپوننت و helpers فرانت‌اند: `pnpm --filter @khatoon/web test` (Vitest + Testing Library + jsdom)
 - بررسی کامل محلی (typecheck، lint و همهٔ تست‌ها): `pnpm verify`
 - در CI، گردش‌کار `.github/workflows/ci.yml` این مراحل را همراه با `pnpm build` اجرا می‌کند.
+
+### E2E
+- نصب یک‌بارهٔ مرورگر: `pnpm --filter @khatoon/web exec playwright install chromium`
+- اجرا: `pnpm --filter @khatoon/web test:e2e`
+- تست‌های ویترین با Playwright و یک Mock API سبک (`frontend/e2e/mock-api.mjs`) اجرا می‌شوند و به دیتابیس واقعی نیاز ندارند. Next dev و Mock API به‌صورت خودکار توسط Playwright روی پورت‌های ۳۱۰۰ و ۴۱۰۰ بالا می‌آیند.
+- E2E مسیرهای احراز هویت/Checkout/ادمین پس از آماده‌شدن دیتابیس یا Mock کامل اضافه می‌شود.
+- Visual regression با `toHaveScreenshot` برای صفحات کلیدی در `frontend/e2e/visual.spec.ts`؛ اسکرین‌شات‌های مبنا پلتفرم‌محور هستند (`*-win32.png` روی ویندوز) و با `pnpm --filter @khatoon/web test:e2e:update` به‌روزرسانی می‌شوند.

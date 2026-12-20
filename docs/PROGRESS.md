@@ -52,6 +52,7 @@
 - تست‌های واحد Backend: ۳۵ تست موفق (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر و ۶ تست لاگ‌گیری اضافه شد).
 - تست‌های اعتبارسنجی Schemaهای مشترک: ۹ تست موفق (`packages/shared/test/schemas.test.cjs`) که در `pnpm verify` و CI اجرا می‌شوند.
 - تست‌های فرانت‌اند: ۱۱ تست موفق با Vitest + Testing Library + jsdom (کامپوننت‌های Price، EmptyState، Pagination، Breadcrumb و helpers قالب‌بندی) که در `pnpm verify` و CI اجرا می‌شوند.
+- تست‌های E2E با Playwright و Mock API سبک: ۶ تست ویترین (خانه، فهرست، دسته، جستجو، صفحهٔ محصول، سبد مهمان و ۴۰۴) و ۴ تست Visual regression (خانه، فهرست، دسته، محصول)؛ اجرا: `pnpm --filter @khatoon/web test:e2e` و به‌روزرسانی مبناها: `pnpm --filter @khatoon/web test:e2e:update`.
 - `pnpm build`, `pnpm typecheck`, `pnpm lint` موفق.
 - CI/CD: workflow `.github/workflows/ci.yml` روی push به `main` و `pull_request` (نصب، typecheck، lint، تست بک‌اند و build) و اسکریپت محلی `pnpm verify` اضافه شد.
 - فایل `.env.example` مطابق متغیرهای مستند اضافه شد.

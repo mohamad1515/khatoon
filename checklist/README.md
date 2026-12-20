@@ -21,6 +21,7 @@
 - [x] SEO نهایی (robots، sitemap، manifest، JSON-LD، متادیتا)
 - [x] تست اعتبارسنجی Schemaهای فرم‌ها (`@khatoon/shared`)
 - [x] تست کامپوننت‌های فرانت‌اند (Vitest + Testing Library)
+- [x] تست‌های E2E ویترین و Visual regression با Playwright (Mock API)
 - [ ] درگاه پرداخت واقعی، Callback و Refund
 - [ ] اتصال رهگیری مرسوله به سرویس حمل
 - [x] تکمیل جریان تأیید حساب و بازیابی رمز

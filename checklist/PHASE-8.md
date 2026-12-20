@@ -9,7 +9,8 @@
 
 ## تست جامع
 - [x] تست اعتبارسنجی فرم‌ها و Zod Schemaهای مشترک (`packages/shared/test/schemas.test.cjs`)
-- [ ] تست‌های E2E با Playwright برای مسیرهای حیاتی (ثبت‌نام، خرید، پرداخت آزمایشی، پنل کاربری و ادمین)
+- [x] تست‌های E2E با Playwright برای ویترین (خانه، فهرست، دسته، جستجو، صفحهٔ محصول، سبد مهمان و ۴۰۴) با Mock API سبک — `frontend/e2e/storefront.spec.ts`
+- [ ] E2E مسیرهای احراز هویت، Checkout و پنل ادمین (نیازمند دیتابیس/سرویس واقعی یا Mock کامل)
 - [ ] تست یکپارچهٔ دیتابیس/Repository
 - [x] تست کامپوننت‌های فرانت‌اند با Vitest + Testing Library + jsdom (`Price`, `EmptyState`, `Pagination`, `Breadcrumb` و helpers قالب‌بندی؛ ۱۱ تست) و اجرا در `pnpm verify` و CI
 
@@ -20,7 +21,7 @@
 ## Performance و SEO
 - [ ] اندازه‌گیری Performance در برابر اهداف
 - [x] SEO نهایی: `metadataBase`، canonical، OpenGraph/Twitter، `robots.txt`، `manifest.webmanifest`، JSON-LD (فروشگاه/سایت/محصول/مسیر) و noindex صفحات خصوصی
-- [ ] Visual regression برای صفحات کلیدی
+- [x] Visual regression برای صفحات کلیدی با Playwright (`toHaveScreenshot`) برای خانه، فهرست، دسته و جزئیات محصول؛ مبناهای پلتفرم فعلی در `frontend/e2e/visual.spec.ts-snapshots` و به‌روزرسانی با `pnpm --filter @khatoon/web test:e2e:update`
 
 ## Logging و Monitoring
 - [x] Logging ساختاریافتهٔ درخواست‌های HTTP (JSON + هدر `x-request-id`) و ثبت امن خطاهای سرور در `backend/src/logging`
@@ -31,4 +32,4 @@
 ## Backup و Recovery
 - [ ] Backup خودکار دیتابیس و آزمون بازیابی
 
-وضعیت: CI/CD پایه، Logging ساختاریافتهٔ HTTP، SEO نهایی، تست اعتبارسنجی Schemaهای مشترک و تست کامپوننت‌های فرانت‌اند آماده شدند (۹ تست shared، ۳۵ تست backend و ۱۱ تست فرانت موفق). سایر موارد فاز ۸ به زیرساخت و تصمیم‌های مالک وابسته‌اند.
+وضعیت: CI/CD پایه، Logging ساختاریافتهٔ HTTP، SEO نهایی، تست اعتبارسنجی Schemaهای مشترک، تست کامپوننت‌های فرانت‌اند، E2E ویترین و Visual regression آماده شدند (۹ تست shared، ۳۵ تست backend، ۱۱ تست فرانت و ۱۰ تست E2E موفق). سایر موارد فاز ۸ به زیرساخت و تصمیم‌های مالک وابسته‌اند.
