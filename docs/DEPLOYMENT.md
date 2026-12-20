@@ -10,6 +10,12 @@
 - Reverse Proxy / TLS
 - Logging و Monitoring
 
+## CI موجود
+گردش‌کار یکپارچهٔ GitHub Actions در `.github/workflows/ci.yml` روی push به `main` و `pull_request` اجرا می‌شود و نصب، typecheck، lint، تست بک‌اند و build همهٔ پکیج‌ها را انجام می‌دهد. اجرای محلی معادل آن با `pnpm verify` و سپس `pnpm build` ممکن است.
+
+## Logging
+API لاگ‌های ساختاریافتهٔ HTTP را به‌صورت JSON در stdout می‌نویسد و هر پاسخ هدر `x-request-id` دارد؛ جزئیات در `docs/LOGGING.md`. جمع‌آوری متمرکز لاگ‌ها و مانیتورینگ پس از تعیین زیرساخت استقرار تنظیم می‌شود.
+
 ## الزامات
 - جداسازی Development، Staging و Production
 - مدیریت Secretها در محیط استقرار

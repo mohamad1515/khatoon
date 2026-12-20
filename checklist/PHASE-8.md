@@ -1,0 +1,33 @@
+# فاز ۸ — انتشار
+
+## CI/CD
+- [x] workflow یکپارچهٔ GitHub Actions (`.github/workflows/ci.yml`) روی push به `main` و `pull_request` برای نصب، typecheck، lint، تست و build
+- [x] اسکریپت `pnpm verify` در ریشه برای اجرای محلی typecheck/lint/test
+- [x] فایل `.env.example` مطابق متغیرهای مستند
+- [ ] استقرار خودکار (CD) با امکان Rollback پس از تعیین زیرساخت
+- [ ] جداسازی محیط‌های Development/Staging/Production
+
+## تست جامع
+- [ ] تست‌های E2E با Playwright برای مسیرهای حیاتی (ثبت‌نام، خرید، پرداخت آزمایشی، پنل کاربری و ادمین)
+- [ ] تست یکپارچهٔ دیتابیس/Repository
+- [ ] تست‌های کامپوننت و فرم‌های فرانت‌اند
+
+## امنیت
+- [ ] اعتبارسنجی و محدودیت آپلود فایل (نیازمند سامانهٔ آپلود)
+- [ ] تأیید پرداخت سمت سرور و جلوگیری از Callback تکراری (نیازمند انتخاب Provider)
+
+## Performance و SEO
+- [ ] اندازه‌گیری Performance در برابر اهداف
+- [ ] SEO نهایی و بررسی متادیتا
+- [ ] Visual regression برای صفحات کلیدی
+
+## Logging و Monitoring
+- [x] Logging ساختاریافتهٔ درخواست‌های HTTP (JSON + هدر `x-request-id`) و ثبت امن خطاهای سرور در `backend/src/logging`
+- [x] تست واحد قواعد لاگ‌گیری (`backend/test/logging/logging-rules.test.cjs`)
+- [ ] جمع‌آوری متمرکز لاگ‌ها در محیط استقرار
+- [ ] Monitoring و هشدار سلامت سرویس
+
+## Backup و Recovery
+- [ ] Backup خودکار دیتابیس و آزمون بازیابی
+
+وضعیت: CI/CD پایه و Logging ساختاریافتهٔ HTTP آماده شدند (۳۵ تست واحد موفق). سایر موارد فاز ۸ به زیرساخت و تصمیم‌های مالک وابسته‌اند.

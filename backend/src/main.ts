@@ -5,13 +5,15 @@ import { environmentSchema } from "@khatoon/shared";
 import { AppModule } from "./app.module";
 import { cookieParser } from "./cookie-parser-interop";
 import { SafeExceptionFilter } from "./safe-exception.filter";
+import { requestLoggingMiddleware } from "./logging/request-logging.middleware";
 import type { NextFunction, Request, Response } from "express";
 async function bootstrap() {
   const env = environmentSchema.parse(process.env);
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api/v1");
+  app.use(requestLoggingMiddleware);
   app.use(cookieParser());
-  app.enableCors({ origin: env.FRONTEND_URL, credentials: true });
+  app.enableCors({ origin: env.FRONTEND_URL, credentials: true, exposedHeaders: ["x-request-id"] });
   app.use((request: Request, response: Response, next: NextFunction) => {
     if (!["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
       next();

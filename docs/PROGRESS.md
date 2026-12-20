@@ -49,8 +49,11 @@
 - migration `0012_gifted_spyke.sql` برای `admin_audit_logs` و مجوز `audit.read` روی PostgreSQL ابری اعمال شد.
 - migration `0013_lively_korvac.sql` برای جدول `store_settings` تولید شد؛ اعمال روی PostgreSQL ابری نیازمند اجرای `pnpm db:migrate` است.
 - migration `0014_real_saracen.sql` برای جدول `campaign_banners` و مجوزهای `content.read`/`content.update` تولید شد؛ اعمال روی PostgreSQL ابری نیازمند `pnpm db:migrate` است.
-- تست‌های واحد Backend: ۲۹ تست موفق (۵ تست هزینهٔ ارسال و ۴ تست نمایش بنر اضافه شد).
+- تست‌های واحد Backend: ۳۵ تست موفق (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر و ۶ تست لاگ‌گیری اضافه شد).
 - `pnpm build`, `pnpm typecheck`, `pnpm lint` موفق.
+- CI/CD: workflow `.github/workflows/ci.yml` روی push به `main` و `pull_request` (نصب، typecheck، lint، تست بک‌اند و build) و اسکریپت محلی `pnpm verify` اضافه شد.
+- فایل `.env.example` مطابق متغیرهای مستند اضافه شد.
+- Logging ساختاریافتهٔ درخواست‌های HTTP (JSON + هدر `x-request-id`) و ثبت امن خطاهای سرور اضافه شد؛ جزئیات در `docs/LOGGING.md`.
 
 ## کارهای پیش رو
 - درگاه پرداخت واقعی، Callback و Refund — به‌درخواست مالک فعلاً انجام نمی‌شود و پس از انتخاب Provider آغاز می‌شود
