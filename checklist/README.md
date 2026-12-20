@@ -20,6 +20,7 @@
 - [x] لاگ‌گیری ساختاریافتهٔ HTTP و هدر `x-request-id`
 - [x] SEO نهایی (robots، sitemap، manifest، JSON-LD، متادیتا)
 - [x] تست اعتبارسنجی Schemaهای فرم‌ها (`@khatoon/shared`)
+- [x] تست کامپوننت‌های فرانت‌اند (Vitest + Testing Library)
 - [ ] درگاه پرداخت واقعی، Callback و Refund
 - [ ] اتصال رهگیری مرسوله به سرویس حمل
 - [x] تکمیل جریان تأیید حساب و بازیابی رمز

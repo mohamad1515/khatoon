@@ -31,5 +31,6 @@
 ## اجرا
 - تست‌های واحد بک‌اند: `pnpm --filter @khatoon/api test`
 - تست‌های اعتبارسنجی Schemaهای مشترک: `pnpm --filter @khatoon/shared test`
+- تست‌های کامپوننت و helpers فرانت‌اند: `pnpm --filter @khatoon/web test` (Vitest + Testing Library + jsdom)
 - بررسی کامل محلی (typecheck، lint و همهٔ تست‌ها): `pnpm verify`
 - در CI، گردش‌کار `.github/workflows/ci.yml` این مراحل را همراه با `pnpm build` اجرا می‌کند.

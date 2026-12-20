@@ -51,6 +51,7 @@
 - migration `0014_real_saracen.sql` برای جدول `campaign_banners` و مجوزهای `content.read`/`content.update` تولید شد؛ اعمال روی PostgreSQL ابری نیازمند `pnpm db:migrate` است.
 - تست‌های واحد Backend: ۳۵ تست موفق (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر و ۶ تست لاگ‌گیری اضافه شد).
 - تست‌های اعتبارسنجی Schemaهای مشترک: ۹ تست موفق (`packages/shared/test/schemas.test.cjs`) که در `pnpm verify` و CI اجرا می‌شوند.
+- تست‌های فرانت‌اند: ۱۱ تست موفق با Vitest + Testing Library + jsdom (کامپوننت‌های Price، EmptyState، Pagination، Breadcrumb و helpers قالب‌بندی) که در `pnpm verify` و CI اجرا می‌شوند.
 - `pnpm build`, `pnpm typecheck`, `pnpm lint` موفق.
 - CI/CD: workflow `.github/workflows/ci.yml` روی push به `main` و `pull_request` (نصب، typecheck، lint، تست بک‌اند و build) و اسکریپت محلی `pnpm verify` اضافه شد.
 - فایل `.env.example` مطابق متغیرهای مستند اضافه شد.
