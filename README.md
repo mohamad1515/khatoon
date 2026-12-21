@@ -20,4 +20,19 @@ UI باید حس غذای خانگی، تازگی، کیفیت مواد اولی
 
 فروشگاه: `http://localhost:3000`، API: `http://localhost:4000/api/v1`، Swagger: `http://localhost:4000/api/docs`.
 
+## ساخت مدیر ارشد اولیه
+ثبت‌نام فقط نقش `Customer` می‌دهد و تغییر نقش‌ها از پنل مدیریت خودش به مجوز `users.update` نیاز دارد؛ بنابراین نخستین حساب مدیر ارشد (Super Admin) با دستور زیر ساخته می‌شود:
+
+```bash
+pnpm seed:firstuser
+```
+
+در ترمینال تعاملی، نام، ایمیل و رمز عبور پرسیده می‌شود و رمز عبور هنگام تایپ نمایش داده نمی‌شود. برای اجرای غیرتعاملی یا خودکار:
+
+```bash
+pnpm seed:firstuser --email admin@example.com --password 'a-strong-password' --name 'نام مدیر'
+```
+
+همین سه مقدار با متغیرهای محیطی `SEED_SUPERADMIN_NAME`، `SEED_SUPERADMIN_EMAIL` و `SEED_SUPERADMIN_PASSWORD` هم قابل دادن هستند (اولویت با آرگومان‌های خط فرمان است). این دستور idempotent است: ابتدا نقش‌ها و مجوزهای پایه را seed می‌کند، سپس کاربر را می‌سازد و نقش `Super Admin` را به او می‌دهد؛ اگر حسابی با همان ایمیل از قبل وجود داشته باشد، نام و رمز عبور را تغییر نمی‌دهد و فقط نقش `Super Admin` را به آن اضافه می‌کند. راهنما: `pnpm seed:firstuser --help`.
+
 پیشرفت و تسک‌های فعال در `checklist/` ثبت می‌شوند. نیازمندی‌های UI در `docs/UI_PRODUCT_EXPERIENCE.md` نگهداری می‌شوند.

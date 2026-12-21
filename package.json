@@ -10,7 +10,8 @@
     "lint": "pnpm --recursive --if-present lint",
     "verify": "pnpm typecheck && pnpm lint && pnpm --filter @khatoon/shared test && pnpm --filter @khatoon/api test && pnpm --filter @khatoon/web test",
     "db:generate": "pnpm --filter @khatoon/api db:generate",
-    "db:migrate": "pnpm --filter @khatoon/api db:migrate"
+    "db:migrate": "pnpm --filter @khatoon/api db:migrate",
+    "seed:firstuser": "pnpm --filter @khatoon/api seed:firstuser"
   },
   "devDependencies": { "typescript": "^5.9.3" }
 }
