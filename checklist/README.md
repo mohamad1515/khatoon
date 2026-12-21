@@ -25,5 +25,10 @@
 - [ ] درگاه پرداخت واقعی، Callback و Refund
 - [ ] اتصال رهگیری مرسوله به سرویس حمل
 - [x] تکمیل جریان تأیید حساب و بازیابی رمز
+- [x] E2E احراز هویت، Checkout و پنل ادمین با Mock API حالت‌دار (۲۱ تست E2E)
+- [x] تست یکپارچهٔ دیتابیس/Repository روی PostgreSQL واقعی (۷ تست با Transaction/Rollback و auto-skip)
+- [x] Health Probeهای Liveness/Readiness و سند مانیتورینگ (`docs/MONITORING.md`)
+- [x] خروج از حساب در UI و سند زندهٔ UI (`docs/UI_PRODUCT_EXPERIENCE.md`)
+- [x] مدیریت آدرس‌های کاربر در پنل کاربری (ویرایش، حذف با تأیید، تغییر پیش‌فرض)
 
 وضعیت و کارهای پیش‌رو: `docs/PROGRESS.md` و `docs/ROADMAP.md`. جزئیات فاز ۷ در `checklist/PHASE-7.md` و فاز ۸ در `checklist/PHASE-8.md`.

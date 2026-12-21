@@ -32,6 +32,7 @@
 - [x] صفحهٔ `/admin/audit-logs` با جدول، صفحه‌بندی و حالت‌های بارگذاری/خالی/خطا/عدم دسترسی
 - [x] تست واحد صفحه‌بندی گزارش تغییرات (`backend/test/audit/audit-log-rules.test.cjs`)
 - [x] اعمال migration روی PostgreSQL ابری Render و بررسی جدول و مجوز `audit.read`
+- [x] اعمال migrationهای `0013_lively_korvac.sql` و `0014_real_saracen.sql` روی PostgreSQL ابری Render و بررسی جدول‌های `store_settings` و `campaign_banners` و مجوزهای `content.read`/`content.update` برای Admin و Super Admin
 - [x] بررسی زندهٔ API: پاسخ ۴۰۳ برای کاربر عادی، داشبورد ۲۰۰ با ۱۴ روز سری زمانی، ثبت `coupon.create` و `coupon.update` برای مدیر و صفحه‌بندی گزارش تغییرات
 
-وضعیت: تمام موارد فاز ۷ کامل شدند (migrationهای `0012` تا `0014`؛ ۲۹ تست واحد موفق). اعمال migrationهای `0013` و `0014` روی PostgreSQL ابری هنوز انجام نشده است.
+وضعیت: تمام موارد فاز ۷ کامل شدند (migrationهای `0012` تا `0014`؛ ۲۹ تست واحد موفق). migrationهای `0013` و `0014` روی PostgreSQL ابری Render اعمال و جدول‌ها و مجوزهای `content.read`/`content.update` بررسی شدند (۱۵ migration، ۲۵ جدول).

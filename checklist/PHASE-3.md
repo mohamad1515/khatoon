@@ -20,3 +20,4 @@
 - [x] Build، typecheck و lint موفق
 - [x] همگام‌سازی metadata قدیمی Drizzle برای `pnpm db:migrate` دیتابیس‌های تازه
 - [x] رفع خطای ثبت‌نام: ساخت نشست refresh داخل همان تراکنش کاربر (رفع FK violation و خطای 500)
+- [x] خروج از حساب در UI: دکمهٔ «خروج از حساب» در صفحهٔ حساب، فراخوانی `POST /api/v1/auth/logout`، پاک‌سازی سبد/علاقه‌مندی محلی با `resetShopState` و بازگشت به صفحهٔ اصلی + تست E2E

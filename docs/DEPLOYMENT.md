@@ -16,6 +16,11 @@
 ## Logging
 API لاگ‌های ساختاریافتهٔ HTTP را به‌صورت JSON در stdout می‌نویسد و هر پاسخ هدر `x-request-id` دارد؛ جزئیات در `docs/LOGGING.md`. جمع‌آوری متمرکز لاگ‌ها و مانیتورینگ پس از تعیین زیرساخت استقرار تنظیم می‌شود.
 
+## Health Check
+- `GET /api/v1/health/live` برای Liveness و `GET /api/v1/health/ready` برای Readiness (با بررسی اتصال PostgreSQL) استفاده می‌شود.
+- `/api/v1/health` پاسخ سریع سازگار با نسخه‌های قبلی است.
+- دوره‌های Probe، آستانه‌های هشدار و جزئیات پاسخ‌ها در `docs/MONITORING.md` آمده است.
+
 ## الزامات
 - جداسازی Development، Staging و Production
 - مدیریت Secretها در محیط استقرار

@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import type { AddressInput, CheckoutInput, OrderStatusUpdate } from "@khatoon/shared";
+import type { AddressInput, AddressUpdate, CheckoutInput, OrderStatusUpdate } from "@khatoon/shared";
 import { DATABASE } from "../db/database.module";
 import type { AppDatabase } from "../db/database";
 import { environmentSchema } from "@khatoon/shared";
@@ -26,6 +26,71 @@ export class OrdersService {
     }
     const [address] = await this.db.insert(addresses).values({ ...input, userId }).returning();
     return address;
+  }
+
+  async updateAddress(userId: string, addressId: string, input: AddressUpdate) {
+    return this.db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select()
+        .from(addresses)
+        .where(and(eq(addresses.id, addressId), eq(addresses.userId, userId)))
+        .limit(1);
+      if (!existing) throw new NotFoundException("آدرس یافت نشد");
+
+      const now = new Date();
+      if (input.isDefault === true) {
+        await tx
+          .update(addresses)
+          .set({ isDefault: false, updatedAt: now })
+          .where(and(eq(addresses.userId, userId), eq(addresses.isDefault, true)));
+      }
+
+      const [updated] = await tx
+        .update(addresses)
+        .set({
+          ...(input.recipientName !== undefined ? { recipientName: input.recipientName } : {}),
+          ...(input.phone !== undefined ? { phone: input.phone } : {}),
+          ...(input.province !== undefined ? { province: input.province } : {}),
+          ...(input.city !== undefined ? { city: input.city } : {}),
+          ...(input.postalCode !== undefined ? { postalCode: input.postalCode } : {}),
+          ...(input.addressLine !== undefined ? { addressLine: input.addressLine } : {}),
+          ...(input.isDefault !== undefined ? { isDefault: input.isDefault } : {}),
+          updatedAt: now,
+        })
+        .where(and(eq(addresses.id, addressId), eq(addresses.userId, userId)))
+        .returning();
+      if (!updated) throw new NotFoundException("آدرس یافت نشد");
+      return updated;
+    });
+  }
+
+  async deleteAddress(userId: string, addressId: string) {
+    return this.db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select()
+        .from(addresses)
+        .where(and(eq(addresses.id, addressId), eq(addresses.userId, userId)))
+        .limit(1);
+      if (!existing) throw new NotFoundException("آدرس یافت نشد");
+
+      await tx.delete(addresses).where(and(eq(addresses.id, addressId), eq(addresses.userId, userId)));
+
+      if (existing.isDefault) {
+        const [replacement] = await tx
+          .select({ id: addresses.id })
+          .from(addresses)
+          .where(eq(addresses.userId, userId))
+          .orderBy(sql`${addresses.createdAt} desc`)
+          .limit(1);
+        if (replacement) {
+          await tx
+            .update(addresses)
+            .set({ isDefault: true, updatedAt: new Date() })
+            .where(eq(addresses.id, replacement.id));
+        }
+      }
+      return { success: true };
+    });
   }
 
   async checkout(userId: string, input: CheckoutInput) {

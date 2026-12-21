@@ -11,6 +11,13 @@ export const environmentSchema = z.object({
 export type Environment = z.infer<typeof environmentSchema>;
 export const healthResponseSchema = z.object({ status: z.literal("ok"), timestamp: z.iso.datetime() });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
+export const healthReadinessSchema = z.object({
+  status: z.enum(["ok", "error"]),
+  database: z.enum(["up", "down"]),
+  timestamp: z.iso.datetime(),
+  uptimeSeconds: z.number().nonnegative(),
+});
+export type HealthReadiness = z.infer<typeof healthReadinessSchema>;
 export const registerRequestSchema = z.object({ fullName: z.string().trim().min(2).max(120), email: z.email(), password: z.string().min(10).max(128) });
 export const loginRequestSchema = z.object({ email: z.email(), password: z.string().min(1).max(128) });
 export const userProfileSchema = z.object({ id: z.uuid(), fullName: z.string(), email: z.email(), emailVerifiedAt: z.iso.datetime().nullable() });
@@ -116,11 +123,21 @@ export const addressInputSchema = z.object({
   addressLine: z.string().trim().min(5).max(500),
   isDefault: z.boolean().optional().default(false),
 });
+export const addressUpdateSchema = z.object({
+  recipientName: z.string().trim().min(2).max(120).optional(),
+  phone: z.string().trim().min(7).max(32).optional(),
+  province: z.string().trim().min(2).max(80).optional(),
+  city: z.string().trim().min(2).max(80).optional(),
+  postalCode: z.string().trim().min(3).max(20).optional(),
+  addressLine: z.string().trim().min(5).max(500).optional(),
+  isDefault: z.boolean().optional(),
+});
 export const checkoutInputSchema = z.object({
   addressId: z.uuid(),
   couponCode: z.string().trim().min(3).max(40).optional(),
 });
 export type AddressInput = z.infer<typeof addressInputSchema>;
+export type AddressUpdate = z.infer<typeof addressUpdateSchema>;
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
 
 export const orderStatusSchema = z.enum(["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled"]);

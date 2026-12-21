@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const {
   addressInputSchema,
+  addressUpdateSchema,
   bannersQuerySchema,
   campaignBannerUpdateSchema,
   campaignBannerWriteSchema,
@@ -9,6 +10,8 @@ const {
   catalogProductsQuerySchema,
   checkoutInputSchema,
   forgotPasswordRequestSchema,
+  healthReadinessSchema,
+  healthResponseSchema,
   loginRequestSchema,
   orderStatusUpdateSchema,
   questionAnswerSchema,
@@ -56,6 +59,17 @@ test("cart, checkout, and address schemas enforce limits and defaults", () => {
 
   assert.equal(checkoutInputSchema.safeParse({ addressId: "6f1c2a9e-1c3d-4a5b-8c7d-9e0f1a2b3c4d" }).success, true);
   assert.equal(checkoutInputSchema.safeParse({ addressId: "not-a-uuid" }).success, false);
+});
+
+test("address updates stay optional without defaults and keep field bounds", () => {
+  assert.deepEqual(addressUpdateSchema.parse({ isDefault: true }), { isDefault: true });
+  assert.deepEqual(addressUpdateSchema.parse({ city: "تهران" }), { city: "تهران" });
+  assert.equal(addressUpdateSchema.safeParse({ city: "ت" }).success, false);
+  assert.equal(addressUpdateSchema.safeParse({ phone: "123" }).success, false);
+  assert.equal(addressUpdateSchema.safeParse({ postalCode: "12" }).success, false);
+  assert.equal(addressUpdateSchema.safeParse({ addressLine: "خانه" }).success, false);
+  assert.equal(addressUpdateSchema.safeParse({ recipientName: "سارا", isDefault: false }).success, true);
+  assert.equal(addressUpdateSchema.safeParse({ recipientName: "" }).success, false);
 });
 
 test("order status update keeps the allowed statuses and optional shipping fields", () => {
@@ -110,4 +124,13 @@ test("campaign banner patches stay optional so partial updates keep stored value
   assert.equal(campaignBannerUpdateSchema.safeParse({ isActive: false }).success, true);
   assert.deepEqual(campaignBannerUpdateSchema.parse({ isActive: false }), { isActive: false });
   assert.equal(campaignBannerUpdateSchema.safeParse({ placement: "bad" }).success, false);
+});
+
+test("health schemas validate liveness and readiness payloads", () => {
+  assert.equal(healthResponseSchema.safeParse({ status: "ok", timestamp: "2026-12-21T08:30:00.000Z" }).success, true);
+  assert.equal(healthResponseSchema.safeParse({ status: "degraded", timestamp: "2026-12-21T08:30:00.000Z" }).success, false);
+  assert.equal(healthReadinessSchema.safeParse({ status: "ok", database: "up", timestamp: "2026-12-21T08:30:00.000Z", uptimeSeconds: 120 }).success, true);
+  assert.equal(healthReadinessSchema.safeParse({ status: "error", database: "down", timestamp: "2026-12-21T08:30:00.000Z", uptimeSeconds: 0 }).success, true);
+  assert.equal(healthReadinessSchema.safeParse({ status: "error", database: "maybe", timestamp: "2026-12-21T08:30:00.000Z", uptimeSeconds: 1 }).success, false);
+  assert.equal(healthReadinessSchema.safeParse({ status: "ok", database: "up", timestamp: "not-a-date", uptimeSeconds: 1 }).success, false);
 });

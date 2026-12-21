@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Patch, Post, Request, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Request, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { addressInputSchema, checkoutInputSchema, orderStatusUpdateSchema } from "@khatoon/shared";
+import { addressInputSchema, addressUpdateSchema, checkoutInputSchema, orderStatusUpdateSchema } from "@khatoon/shared";
 import type { Request as ExpressRequest } from "express";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PermissionGuard } from "../auth/permission.guard";
@@ -26,6 +26,18 @@ export class OrdersController {
   @Post("me/addresses")
   createAddress(@Request() request: ExpressRequest & { user: { sub: string } }, @Body() body: unknown) {
     return this.orders.createAddress(request.user.sub, addressInputSchema.parse(body));
+  }
+
+  @Patch("me/addresses/:id")
+  @ApiOperation({ summary: "Update one of the authenticated user's addresses" })
+  updateAddress(@Request() request: ExpressRequest & { user: { sub: string } }, @Param("id") id: string, @Body() body: unknown) {
+    return this.orders.updateAddress(request.user.sub, id, addressUpdateSchema.parse(body));
+  }
+
+  @Delete("me/addresses/:id")
+  @ApiOperation({ summary: "Delete one of the authenticated user's addresses" })
+  deleteAddress(@Request() request: ExpressRequest & { user: { sub: string } }, @Param("id") id: string) {
+    return this.orders.deleteAddress(request.user.sub, id);
   }
 
   @Post("orders")

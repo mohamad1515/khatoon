@@ -62,6 +62,13 @@ export async function refreshShopState() {
   await syncAuthenticatedState();
 }
 
+export async function resetShopState() {
+  loaded = true;
+  state = emptyState;
+  persist();
+  emit();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);

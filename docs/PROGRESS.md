@@ -1,4 +1,4 @@
-﻿# وضعیت پیاده‌سازی — 2026-12-20
+﻿# وضعیت پیاده‌سازی — 2026-12-21
 
 ## Storefront غذایی
 - [x] دسته‌بندی و کارت نمونه برای ادویه، رب، سبزی و مواد پخته
@@ -14,6 +14,8 @@
 - [x] قفل تراکنش سبد در checkout و پاک‌سازی سبد موقت پس از ثبت سفارش
 - [x] فرم آدرس checkout قابل دسترس‌تر و نمایش تخفیف در جزئیات سفارش
 - [x] صفحات ورود و ثبت‌نام به API متصل‌اند
+- [x] خروج از حساب در صفحهٔ حساب با پاک‌سازی سبد/علاقه‌مندی محلی (`resetShopState`) و بازگشت به صفحهٔ اصلی، همراه با تست E2E
+- [x] مدیریت آدرس‌ها در صفحهٔ حساب: ویرایش درجا، حذف با تأیید دو مرحله‌ای و «پیش‌فرض کردن»؛ APIهای `PATCH/DELETE /api/v1/me/addresses/:id` با کنترل مالکیت، حفظ یک آدرس پیش‌فرض و ارتقای آدرس جانشین پس از حذف پیش‌فرض
 
 ## سفارش
 - [x] Checkout با آدرس، قیمت سروری، snapshot اقلام و رزرو موجودی
@@ -42,17 +44,21 @@
 - [x] صفحهٔ تنظیمات فروشگاه (`/admin/settings`): نام/شعار، هزینهٔ ارسال و آستانهٔ ارسال رایگان، تماس/نشانی/شبکه‌های اجتماعی، حالت تعمیر/فروش فعال و متن دربارهٔ ما/قوانین؛ API مدیریتی و عمومی + Audit
 
 ## زیرساخت
-- PostgreSQL ابری (Render) فعال است و `pnpm db:migrate` با موفقیت اجرا شد (۱۳ migration، ۲۳ جدول). Docker محلی در دسترس نیست.
+- PostgreSQL ابری (Render) فعال است و `pnpm db:migrate` با موفقیت اجرا شد (۱۵ migration، ۲۵ جدول). Docker محلی در دسترس نیست.
 - NestJS API و Next.js فعال‌اند.
 - Auth پایه با دیتابیس واقعی بررسی شده است.
 - رفع باگ ثبت‌نام: نشست refresh اکنون در همان تراکنش ساخت کاربر ایجاد می‌شود (رفع FK violation).
 - migration `0012_gifted_spyke.sql` برای `admin_audit_logs` و مجوز `audit.read` روی PostgreSQL ابری اعمال شد.
-- migration `0013_lively_korvac.sql` برای جدول `store_settings` تولید شد؛ اعمال روی PostgreSQL ابری نیازمند اجرای `pnpm db:migrate` است.
-- migration `0014_real_saracen.sql` برای جدول `campaign_banners` و مجوزهای `content.read`/`content.update` تولید شد؛ اعمال روی PostgreSQL ابری نیازمند `pnpm db:migrate` است.
-- تست‌های واحد Backend: ۳۵ تست موفق (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر و ۶ تست لاگ‌گیری اضافه شد).
-- تست‌های اعتبارسنجی Schemaهای مشترک: ۹ تست موفق (`packages/shared/test/schemas.test.cjs`) که در `pnpm verify` و CI اجرا می‌شوند.
+- migration `0013_lively_korvac.sql` برای جدول `store_settings` روی PostgreSQL ابری اعمال شد.
+- migration `0014_real_saracen.sql` برای جدول `campaign_banners` و مجوزهای `content.read`/`content.update` روی PostgreSQL ابری اعمال شد و مجوزهای Admin/Super Admin بررسی شدند.
+- تست واحد Backend: ۳۹ تست موفق (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر، ۶ تست لاگ‌گیری و ۴ تست قواعد سلامت liveness/readiness اضافه شد).
+- تست یکپارچهٔ دیتابیس/Repository: ۷ تست موفق روی PostgreSQL واقعی (`backend/test/integration/repository.integration.test.cjs`) با Transaction و Rollback (بدون باقی‌ماندن داده) و auto-skip در نبود دیتابیس؛ پوشش کاتالوگ، تنظیمات، بنرها، Checkout/موجودی/گذارهای سفارش، مدیریت آدرس‌ها (مالکیت، آدرس پیش‌فرض و ارتقای جانشین) و محدودیت‌های دیتابیس. مجموع تست‌های Backend: ۴۶ مورد.
+- تست‌های اعتبارسنجی Schemaهای مشترک: ۱۱ تست موفق (`packages/shared/test/schemas.test.cjs`) که در `pnpm verify` و CI اجرا می‌شوند.
 - تست‌های فرانت‌اند: ۱۱ تست موفق با Vitest + Testing Library + jsdom (کامپوننت‌های Price، EmptyState، Pagination، Breadcrumb و helpers قالب‌بندی) که در `pnpm verify` و CI اجرا می‌شوند.
-- تست‌های E2E با Playwright و Mock API سبک: ۶ تست ویترین (خانه، فهرست، دسته، جستجو، صفحهٔ محصول، سبد مهمان و ۴۰۴) و ۴ تست Visual regression (خانه، فهرست، دسته، محصول)؛ اجرا: `pnpm --filter @khatoon/web test:e2e` و به‌روزرسانی مبناها: `pnpm --filter @khatoon/web test:e2e:update`.
+- تست‌های E2E با Playwright و Mock API حالت‌دار (`frontend/e2e/mock-api.mjs`): ۶ تست ویترین، ۵ تست احراز هویت (`auth.spec.ts` شامل خروج از حساب)، ۲ تست Checkout (`checkout.spec.ts`)، ۳ تست پنل ادمین (`admin.spec.ts`)، ۱ تست حساب کاربری (`account.spec.ts`) و ۴ تست Visual regression؛ مجموع ۲۱ تست موفق. Mock API نشست cookie، سبد، علاقه‌مندی، آدرس، سفارش و مسیرهای ادمین را در حافظه نگه می‌دارد و `POST /__test__/reset` وضعیت را پیش از هر تست بازنشانی می‌کند. کاربران آزمایشی: `customer@khatoon.test` و `admin@khatoon.test` (رمز `khatoon1234`). اجرا: `pnpm --filter @khatoon/web test:e2e` و به‌روزرسانی مبناها: `pnpm --filter @khatoon/web test:e2e:update`.
+- Health و مانیتورینگ: `/api/v1/health` (سازگار)، `/api/v1/health/live` و `/api/v1/health/ready` (بررسی `select 1` با مهلت ۲ ثانیه و پاسخ ۲۰۰/۵۰۳) در `HealthController`؛ قواعد در `backend/src/health/health-rules.ts`، تست واحد در `backend/test/health/health-rules.test.cjs` و سند هشدارها/Probeها در `docs/MONITORING.md`.
+- اهداف و روش اندازه‌گیری عملکرد در `docs/PERFORMANCE.md` تعریف شد (LCP/INP/CLS، TTFB، حجم JS اولیه و زمان پاسخ API)؛ اندازه‌گیری رسمی نیازمند محیط Staging است.
+- سند زندهٔ `docs/UI_PRODUCT_EXPERIENCE.md` با هویت بصری، نقشهٔ صفحه‌ها، قواعد نمایش محصول/بنر و ایده‌های آیندهٔ UI اضافه شد (لینک README).
 - `pnpm build`, `pnpm typecheck`, `pnpm lint` موفق.
 - CI/CD: workflow `.github/workflows/ci.yml` روی push به `main` و `pull_request` (نصب، typecheck، lint، تست بک‌اند و build) و اسکریپت محلی `pnpm verify` اضافه شد.
 - فایل `.env.example` مطابق متغیرهای مستند اضافه شد.
@@ -63,4 +69,6 @@
 - درگاه پرداخت واقعی، Callback و Refund — به‌درخواست مالک فعلاً انجام نمی‌شود و پس از انتخاب Provider آغاز می‌شود
 - اتصال رهگیری مرسوله به سرویس حمل پس از انتخاب سرویس‌دهنده و اعتبارنامه
 - دریافت عکس، قیمت، وزن، ترکیبات و اطلاعات نگهداری نهایی از مالک
+- اندازه‌گیری عملکرد در برابر اهداف `docs/PERFORMANCE.md` و فعال‌سازی جمع‌آوری متمرکز لاگ/هشدار پس از آماده‌شدن محیط Staging
+- اجرای E2E با سرویس واقعی (PostgreSQL و API واقعی) پس از آماده‌شدن Staging
 

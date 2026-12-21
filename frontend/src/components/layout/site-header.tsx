@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { z } from "zod";
 import { apiGet } from "@/lib/api";
+import { AUTH_CHANGED_EVENT } from "@/lib/auth-events";
 import type { CatalogCategory } from "@/lib/products";
 import { useShopState } from "@/lib/shop-state";
 import { useDialog } from "@/lib/use-dialog";
@@ -29,8 +30,15 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
 
   useEffect(() => {
     let active = true;
-    apiGet("/auth/me", meSchema).then((me) => active && setUser(me)).catch(() => active && setUser(null));
-    return () => { active = false; };
+    const syncUser = () => {
+      apiGet("/auth/me", meSchema).then((me) => active && setUser(me)).catch(() => active && setUser(null));
+    };
+    syncUser();
+    window.addEventListener(AUTH_CHANGED_EVENT, syncUser);
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_CHANGED_EVENT, syncUser);
+    };
   }, []);
 
   useEffect(() => {

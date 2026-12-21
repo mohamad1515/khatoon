@@ -25,4 +25,5 @@
 - میان‌افزار درخواست در `backend/src/logging/request-logging.middleware.ts` و اتصال در `main.ts`
 - فیلتر خطای امن در `backend/src/safe-exception.filter.ts`
 - تست واحد: `backend/test/logging/logging-rules.test.cjs`
+- Endpointهای سلامت (`/api/v1/health`, `/health/live`, `/health/ready`) و هشدارهای پیشنهادی در `docs/MONITORING.md`.
 - جمع‌آوری متمرکز لاگ‌ها (Log Aggregation) و مانیتورینگ در محیط استقرار پس از انتخاب زیرساخت انجام می‌شود.

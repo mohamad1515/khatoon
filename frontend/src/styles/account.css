@@ -21,6 +21,7 @@
 .profile-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); margin: 0; flex: 1; }
 .profile-fields dt { font-size: var(--fs-xs); color: var(--color-text-soft); }
 .profile-fields dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.profile-logout { flex: none; }
 @media (max-width: 768px) { .profile-card { flex-direction: column; align-items: flex-start; } .profile-fields { grid-template-columns: 1fr; } }
 
 .order-list { display: grid; gap: var(--space-3); }
@@ -35,6 +36,8 @@
 @media (max-width: 600px) { .order-items li { grid-template-columns: 1fr auto; } .order-items li > span:nth-child(2) { grid-column: 1 / -1; order: 3; } }
 .address-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); }
 .address-grid .card { display: grid; gap: var(--space-1); justify-items: start; padding: var(--space-5); }
+.address-grid .card form { width: 100%; }
+.address-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .admin-row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* Checkout */
