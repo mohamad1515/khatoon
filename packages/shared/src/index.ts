@@ -7,6 +7,8 @@ export const environmentSchema = z.object({
   ACCESS_TOKEN_SECRET: z.string().min(32).default("dev-only-access-secret-change-before-deployment-123"),
   REFRESH_TOKEN_SECRET: z.string().min(32).default("dev-only-refresh-secret-change-before-deployment-123"),
   SHIPPING_COST_TOMAN: z.coerce.number().int().min(0).default(0),
+  UPLOAD_DIR: z.string().trim().optional(),
+  UPLOAD_PUBLIC_BASE_URL: z.string().trim().optional(),
 });
 export type Environment = z.infer<typeof environmentSchema>;
 export const healthResponseSchema = z.object({ status: z.literal("ok"), timestamp: z.iso.datetime() });
@@ -414,3 +416,14 @@ export const bannersQuerySchema = z.object({
   placement: bannerPlacementSchema.optional(),
 });
 export type BannersQuery = z.infer<typeof bannersQuerySchema>;
+
+export const IMAGE_UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
+export const imageUploadMimeTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+export type ImageUploadMimeType = (typeof imageUploadMimeTypes)[number];
+export const imageUploadResponseSchema = z.object({
+  url: z.url(),
+  fileName: z.string().min(1),
+  sizeBytes: z.number().int().positive(),
+  mimeType: z.enum(imageUploadMimeTypes),
+});
+export type ImageUploadResponse = z.infer<typeof imageUploadResponseSchema>;

@@ -12,9 +12,9 @@
 - [x] تست‌های E2E با Playwright برای ویترین (خانه، فهرست، دسته، جستجو، صفحهٔ محصول، سبد مهمان و ۴۰۴) با Mock API سبک — `frontend/e2e/storefront.spec.ts`
 - [x] گسترش Mock API به API حالت‌دار (`frontend/e2e/mock-api.mjs`): نشست cookie، ثبت‌نام/ورود/خروج، سبد، علاقه‌مندی، آدرس، سفارش، داشبورد و مدیریت سفارش ادمین و endpoint `POST /__test__/reset`
 - [x] کمکی‌های مشترک E2E (`frontend/e2e/support.ts`) با کاربران آزمایشی `customer@khatoon.test` و `admin@khatoon.test`
-- [x] E2E مسیرهای احراز هویت — `frontend/e2e/auth.spec.ts` (ثبت‌نام، ورود، خطای اعتبارنامه، خروج از حساب و بازگشت به Checkout پس از ورود)
+- [x] E2E مسیرهای احراز هویت — `frontend/e2e/auth.spec.ts` (ثبت‌نام، ورود، خطای اعتبارنامه، خروج از حساب و سرصفحه و بازگشت به Checkout پس از ورود)
 - [x] E2E مسیر Checkout — `frontend/e2e/checkout.spec.ts` (ثبت آدرس، کد تخفیف معتبر/نامعتبر، ثبت سفارش و مشاهدهٔ جزئیات)
-- [x] E2E پنل ادمین — `frontend/e2e/admin.spec.ts` (پیام مهمان، عدم دسترسی مشتری، داشبورد و تغییر وضعیت سفارش با اطلاعات ارسال)
+- [x] E2E پنل ادمین — `frontend/e2e/admin.spec.ts` (پیام مهمان، عدم دسترسی مشتری، داشبورد، تغییر وضعیت سفارش با اطلاعات ارسال، آپلود تصویر بنر با رد فایل نامعتبر و ساخت محصول با تصویر آپلودشده و حذف آن)
 - [ ] E2E با سرویس واقعی (PostgreSQL و API واقعی) پس از آماده‌شدن محیط Staging
 - [x] تست یکپارچهٔ دیتابیس/Repository — `backend/test/integration/repository.integration.test.cjs` روی PostgreSQL واقعی با Transaction و Rollback (بدون باقی‌ماندن داده) و auto-skip در نبود دیتابیس
 - [x] پوشش تست یکپارچه: کاتالوگ (فیلتر/جستجو/مرتب‌سازی/شمارش)، تنظیمات تک‌سطری و به‌روزرسانی جزئی، چرخهٔ بنرها، Checkout اتمیک با Snapshot/رزرو/آزادسازی موجودی و پاک‌شدن سبد، گذارهای وضعیت سفارش و بازپرداخت و محدودیت‌های دیتابیس (یکتایی ایمیل، FK، بازهٔ تعداد)
@@ -22,7 +22,7 @@
 - [x] تست کامپوننت‌های فرانت‌اند با Vitest + Testing Library + jsdom (`Price`, `EmptyState`, `Pagination`, `Breadcrumb` و helpers قالب‌بندی؛ ۱۱ تست) و اجرا در `pnpm verify` و CI
 
 ## امنیت
-- [ ] اعتبارسنجی و محدودیت آپلود فایل (نیازمند سامانهٔ آپلود)
+- [x] اعتبارسنجی و محدودیت آپلود فایل — `POST /api/v1/admin/uploads/image` با مجوز `products.update` یا `content.update` (پشتیبانی چند مجوز در `RequirePermission`)، بررسی نوع MIME، حجم (حداکثر ۲ مگابایت) و امضای بایتی فایل (JPEG/PNG/WebP)، ذخیره با نام تصادفی در `UPLOAD_DIR`، سرو استاتیک `/uploads/` با `X-Content-Type-Options: nosniff`؛ قواعد در `backend/src/uploads/upload-rules.ts` و ۸ تست واحد در `backend/test/uploads/upload-rules.test.cjs` (به‌همراه ۳ تست قواعد چندمجوزی در `backend/test/auth/permission-rules.test.cjs`)؛ فیلد آپلود در فرم‌های محصول و بنر (`frontend/src/components/admin/image-upload-field.tsx`) با اعتبارسنجی سمت کلاینت و E2E آپلود/رد فایل نامعتبر
 - [ ] تأیید پرداخت سمت سرور و جلوگیری از Callback تکراری (نیازمند انتخاب Provider)
 
 ## Performance و SEO
@@ -42,4 +42,4 @@
 ## Backup و Recovery
 - [ ] Backup خودکار دیتابیس و آزمون بازیابی
 
-وضعیت: CI/CD پایه، Logging ساختاریافتهٔ HTTP، SEO نهایی، تست اعتبارسنجی Schemaهای مشترک (۱۱ تست)، تست کامپوننت‌های فرانت‌اند (۱۱ تست)، E2E ویترین/احراز هویت/Checkout/پنل ادمین/حساب کاربری با Mock API حالت‌دار (۱۷ تست) و Visual regression (۴ تست) آماده شدند؛ مجموع تست‌های E2E موفق ۲۱ مورد و تست‌های بک‌اند ۴۶ مورد (۳۹ واحد + ۷ یکپارچهٔ دیتابیس) است. Health Probeهای Liveness/Readiness، قواعد و تست آن‌ها و سند مانیتورینگ/عملکرد (`docs/MONITORING.md` و `docs/PERFORMANCE.md`) افزوده شدند. موارد باقی‌مانده (CD، جداسازی محیط‌ها، جمع‌آوری متمرکز لاگ، Backup، اندازه‌گیری Performance در برابر اهداف، آپلود فایل، تأیید پرداخت سمت سرور و E2E با سرویس واقعی) به زیرساخت و تصمیم‌های مالک وابسته‌اند.
+وضعیت: CI/CD پایه، Logging ساختاریافتهٔ HTTP، SEO نهایی، سامانهٔ آپلود تصویر با اعتبارسنجی فایل، تست اعتبارسنجی Schemaهای مشترک (۱۲ تست)، تست کامپوننت‌های فرانت‌اند (۱۱ تست)، E2E ویترین/احراز هویت/Checkout/پنل ادمین/حساب کاربری با Mock API حالت‌دار (۱۹ تست) و Visual regression (۴ تست) آماده شدند؛ مجموع تست‌های E2E موفق ۲۴ مورد و تست‌های بک‌اند ۶۶ مورد (۵۹ واحد + ۷ یکپارچهٔ دیتابیس) است. Health Probeهای Liveness/Readiness، قواعد و تست آن‌ها و سند مانیتورینگ/عملکرد (`docs/MONITORING.md` و `docs/PERFORMANCE.md`) افزوده شدند. موارد باقی‌مانده (CD، جداسازی محیط‌ها، جمع‌آوری متمرکز لاگ، Backup، اندازه‌گیری Performance در برابر اهداف، تأیید پرداخت سمت سرور و E2E با سرویس واقعی) به زیرساخت و تصمیم‌های مالک وابسته‌اند و در `checklist/REMAINING.md` فهرست شده‌اند.

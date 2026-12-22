@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 4100);
 const WEB_ORIGIN = process.env.MOCK_WEB_ORIGIN ?? "http://localhost:3100";
+const MOCK_IMAGE_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 const categories = [
   {
@@ -140,6 +141,15 @@ function readJson(request) {
   });
 }
 
+function drainRequest(request) {
+  return new Promise((resolve) => {
+    request.on("data", () => {});
+    request.on("end", resolve);
+    request.on("error", resolve);
+    request.resume();
+  });
+}
+
 function parseCookies(header) {
   const result = {};
   for (const part of String(header ?? "").split(";")) {
@@ -273,6 +283,16 @@ function adminOrder(order) {
   };
 }
 
+function adminProduct(product, index) {
+  return { ...product, isPublished: product.isPublished ?? true, sortOrder: product.sortOrder ?? index };
+}
+
+function resolveSubcategory(subcategorySlug) {
+  const category = categories.find((item) => item.subcategories.some((subcategory) => subcategory.slug === subcategorySlug));
+  const subcategory = category?.subcategories.find((item) => item.slug === subcategorySlug);
+  return category && subcategory ? { category, subcategory } : null;
+}
+
 function sortedOrders() {
   return [...state.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -359,6 +379,11 @@ const server = http.createServer(async (request, response) => {
   }
 
   if (method === "GET" && path === "/api/v1/health") return sendJson(response, 200, { status: "ok", timestamp: new Date().toISOString() }, origin);
+  if (method === "GET" && path === "/uploads/mock-image.png") {
+    response.writeHead(200, { "Content-Type": "image/png", "Access-Control-Allow-Origin": origin });
+    response.end(Buffer.from(MOCK_IMAGE_BASE64, "base64"));
+    return;
+  }
   if (method === "GET" && path === "/api/v1/categories") return sendJson(response, 200, categories, origin);
   if (method === "GET" && path === "/api/v1/settings/public") return sendJson(response, 200, publicSettings, origin);
   if (method === "GET" && path === "/api/v1/banners") return sendJson(response, 200, [], origin);
@@ -616,6 +641,105 @@ const server = http.createServer(async (request, response) => {
     const user = currentUser(request);
     if (!user) return sendJson(response, 401, { statusCode: 401, message: "برای این بخش باید وارد حساب مدیر شوید." }, origin);
     if (!isAdmin(user)) return sendJson(response, 403, { statusCode: 403, message: "حساب شما مجوز دسترسی به این بخش را ندارد." }, origin);
+
+    if (method === "GET" && path === "/api/v1/admin/banners") {
+      return sendJson(response, 200, [], origin);
+    }
+
+    if (method === "GET" && path === "/api/v1/admin/catalog/products") {
+      return sendJson(response, 200, products.map(adminProduct), origin);
+    }
+
+    if (method === "POST" && path === "/api/v1/admin/catalog/products") {
+      const body = await readJson(request);
+      const slug = String(body.slug ?? "").trim();
+      if (!slug) return sendJson(response, 400, { statusCode: 400, message: "شناسهٔ محصول الزامی است." }, origin);
+      if (products.some((item) => item.slug === slug)) {
+        return sendJson(response, 409, { statusCode: 409, message: "محصولی با این شناسه از قبل وجود دارد." }, origin);
+      }
+      const resolved = resolveSubcategory(String(body.subcategorySlug ?? ""));
+      if (!resolved) return sendJson(response, 400, { statusCode: 400, message: "زیر‌دستهٔ انتخاب‌شده معتبر نیست." }, origin);
+      const product = {
+        slug,
+        name: String(body.name ?? "").trim(),
+        categorySlug: resolved.category.slug,
+        categoryName: resolved.category.name,
+        subcategorySlug: resolved.subcategory.slug,
+        subcategoryName: resolved.subcategory.name,
+        tone: resolved.category.tone,
+        symbol: resolved.category.symbol,
+        priceToman: body.priceToman ?? null,
+        weight: body.weight ?? null,
+        description: body.description ?? null,
+        imageUrl: body.imageUrl ?? null,
+        ingredients: body.ingredients ?? null,
+        allergens: body.allergens ?? null,
+        storageInstructions: body.storageInstructions ?? null,
+        usageInstructions: body.usageInstructions ?? null,
+        shelfLife: body.shelfLife ?? null,
+        isPublished: body.isPublished ?? true,
+        sortOrder: Number(body.sortOrder ?? products.length),
+      };
+      products.push(product);
+      productBySlug.set(product.slug, product);
+      return sendJson(response, 201, product, origin);
+    }
+
+    const adminProductMatch = path.match(/^\/api\/v1\/admin\/catalog\/products\/([^/]+)$/);
+    if (adminProductMatch) {
+      const slug = decodeURIComponent(adminProductMatch[1]);
+      const index = products.findIndex((item) => item.slug === slug);
+      if (index === -1) return sendJson(response, 404, { statusCode: 404, message: "محصول یافت نشد." }, origin);
+
+      if (method === "PATCH") {
+        const body = await readJson(request);
+        const current = products[index];
+        const next = {
+          ...current,
+          ...(body.name !== undefined ? { name: String(body.name).trim() } : {}),
+          ...(body.priceToman !== undefined ? { priceToman: body.priceToman } : {}),
+          ...(body.weight !== undefined ? { weight: body.weight } : {}),
+          ...(body.description !== undefined ? { description: body.description } : {}),
+          ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
+          ...(body.ingredients !== undefined ? { ingredients: body.ingredients } : {}),
+          ...(body.allergens !== undefined ? { allergens: body.allergens } : {}),
+          ...(body.storageInstructions !== undefined ? { storageInstructions: body.storageInstructions } : {}),
+          ...(body.usageInstructions !== undefined ? { usageInstructions: body.usageInstructions } : {}),
+          ...(body.shelfLife !== undefined ? { shelfLife: body.shelfLife } : {}),
+          ...(body.isPublished !== undefined ? { isPublished: Boolean(body.isPublished) } : {}),
+          ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
+        };
+        if (body.subcategorySlug !== undefined) {
+          const resolved = resolveSubcategory(String(body.subcategorySlug));
+          if (!resolved) return sendJson(response, 400, { statusCode: 400, message: "زیر‌دستهٔ انتخاب‌شده معتبر نیست." }, origin);
+          next.categorySlug = resolved.category.slug;
+          next.categoryName = resolved.category.name;
+          next.subcategorySlug = resolved.subcategory.slug;
+          next.subcategoryName = resolved.subcategory.name;
+          next.tone = resolved.category.tone;
+          next.symbol = resolved.category.symbol;
+        }
+        products[index] = next;
+        productBySlug.set(slug, next);
+        return sendJson(response, 200, next, origin);
+      }
+
+      if (method === "DELETE") {
+        products.splice(index, 1);
+        productBySlug.delete(slug);
+        return sendJson(response, 200, { success: true }, origin);
+      }
+    }
+
+    if (method === "POST" && path === "/api/v1/admin/uploads/image") {
+      await drainRequest(request);
+      return sendJson(response, 201, {
+        url: `http://localhost:${PORT}/uploads/mock-image.png`,
+        fileName: "mock-image.png",
+        sizeBytes: 1024,
+        mimeType: "image/png",
+      }, origin);
+    }
 
     if (method === "GET" && path === "/api/v1/admin/reports/dashboard") {
       return sendJson(response, 200, dashboardPayload(), origin);

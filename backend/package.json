@@ -8,7 +8,7 @@
     "start": "node dist/main.js",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "nest build && node --test test/orders/order-status.test.cjs test/reviews/review-rules.test.cjs test/questions/question-rules.test.cjs test/admin/dashboard-rules.test.cjs test/audit/audit-log-rules.test.cjs test/settings/settings-rules.test.cjs test/content/banner-rules.test.cjs test/logging/logging-rules.test.cjs test/health/health-rules.test.cjs test/scripts/seed-first-user.test.cjs test/integration/repository.integration.test.cjs",
+    "test": "nest build && node --test test/orders/order-status.test.cjs test/reviews/review-rules.test.cjs test/questions/question-rules.test.cjs test/admin/dashboard-rules.test.cjs test/audit/audit-log-rules.test.cjs test/settings/settings-rules.test.cjs test/content/banner-rules.test.cjs test/logging/logging-rules.test.cjs test/health/health-rules.test.cjs test/uploads/upload-rules.test.cjs test/auth/permission-rules.test.cjs test/scripts/seed-first-user.test.cjs test/integration/repository.integration.test.cjs",
     "seed:firstuser": "nest build && node dist/scripts/seed-first-user.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"

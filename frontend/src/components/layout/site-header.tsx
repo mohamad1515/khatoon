@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { z } from "zod";
-import { apiGet } from "@/lib/api";
-import { AUTH_CHANGED_EVENT } from "@/lib/auth-events";
+import { apiGet, apiRequest } from "@/lib/api";
+import { AUTH_CHANGED_EVENT, notifyAuthChanged } from "@/lib/auth-events";
 import type { CatalogCategory } from "@/lib/products";
-import { useShopState } from "@/lib/shop-state";
+import { resetShopState, useShopState } from "@/lib/shop-state";
 import { useDialog } from "@/lib/use-dialog";
 import { formatNumber } from "@/lib/format";
 import { Icon } from "@/components/icons";
+import { showToast } from "@/components/toast";
 import { CartDrawer } from "./cart-drawer";
 
 const meSchema = z.object({ fullName: z.string() });
@@ -24,6 +25,7 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
   const [catOpen, setCatOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<{ fullName: string } | null | undefined>(undefined);
+  const [logoutBusy, setLogoutBusy] = useState(false);
   const catRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLElement | null>(null);
   useDialog(menuOpen, menuRef, () => setMenuOpen(false));
@@ -58,6 +60,23 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
     const q = query.trim();
     setMenuOpen(false);
     router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
+  }
+
+  async function logout() {
+    setLogoutBusy(true);
+    try {
+      await apiRequest("/auth/logout", "POST", z.object({ success: z.boolean() }));
+      await resetShopState();
+      notifyAuthChanged();
+      setUser(null);
+      setMenuOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch {
+      showToast("خروج از حساب ناموفق بود.");
+    } finally {
+      setLogoutBusy(false);
+    }
   }
 
   const searchForm = (
@@ -117,7 +136,14 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
             {user === null ? (
               <Link className="btn btn--sm header-login" href="/login">ورود / ثبت‌نام</Link>
             ) : (
-              <Link className="icon-btn header-account" href="/account" aria-label="حساب کاربری"><Icon name="user" /></Link>
+              <>
+                <Link className="icon-btn header-account" href="/account" aria-label="حساب کاربری"><Icon name="user" /></Link>
+                {user && (
+                  <button type="button" className="icon-btn" aria-label="خروج" title="خروج از حساب" disabled={logoutBusy} onClick={() => void logout()}>
+                    <Icon name="logout" />
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -155,6 +181,11 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
                 <>
                   <Link className="btn btn--block" href="/account" onClick={() => setMenuOpen(false)}>حساب کاربری</Link>
                   <Link className="btn btn--secondary btn--block" href="/account/wishlist" onClick={() => setMenuOpen(false)}>علاقه‌مندی‌ها</Link>
+                  {user && (
+                    <button type="button" className="btn btn--secondary btn--block" disabled={logoutBusy} onClick={() => void logout()}>
+                      {logoutBusy ? "در حال خروج…" : "خروج"}
+                    </button>
+                  )}
                 </>
               )}
             </div>

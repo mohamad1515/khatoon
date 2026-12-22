@@ -6,6 +6,14 @@
 .admin-publish-toggle, .admin-page label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: var(--space-3); }
 .admin-product-form, .admin-taxonomy-forms, .admin-order-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 .admin-field-wide { grid-column: 1 / -1; }
+.admin-image-field { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.admin-upload-field { display: grid; gap: var(--space-2); align-content: start; }
+.admin-upload-field input[type="file"] { padding: var(--space-2); }
+.admin-upload-preview img { width: 100%; max-width: 180px; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.admin-upload-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-upload-actions button { min-height: var(--control-height-sm); padding: 0 var(--space-4); font-size: var(--fs-sm); }
+.admin-product-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--cream); display: block; }
+@media (max-width: 768px) { .admin-image-field { grid-template-columns: 1fr; } }
 .admin-form-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .admin-page details > summary { cursor: pointer; font-weight: var(--fw-semibold); color: var(--color-primary); padding: var(--space-2) 0; }
 .admin-page details > .admin-product-form { margin-top: var(--space-3); }

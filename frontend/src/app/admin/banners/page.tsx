@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { campaignBannerSchema, campaignBannersSchema, type CampaignBanner } from "@khatoon/shared";
 import { apiGet, apiRequest } from "@/lib/api";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 
 const placementLabels: Record<CampaignBanner["placement"], string> = {
   "home-strip": "نوار صفحهٔ اصلی",
@@ -241,10 +242,13 @@ export default function AdminBannersPage() {
             رنگ (اختیاری)
             <input value={form.tone} onChange={(event) => updateField("tone", event.target.value)} maxLength={7} placeholder="#405b43" />
           </label>
-          <label className="admin-field-wide">
-            نشانی تصویر
-            <input value={form.imageUrl} onChange={(event) => updateField("imageUrl", event.target.value)} type="url" maxLength={500} placeholder="https://…" />
-          </label>
+          <div className="admin-image-field admin-field-wide">
+            <label>
+              نشانی تصویر
+              <input value={form.imageUrl} onChange={(event) => updateField("imageUrl", event.target.value)} type="url" maxLength={500} placeholder="https://…" />
+            </label>
+            <ImageUploadField id="banner-image-upload" value={form.imageUrl} onChange={(url) => updateField("imageUrl", url)} onClear={() => updateField("imageUrl", "")} />
+          </div>
           <label>
             شروع نمایش
             <input value={form.startsAt} onChange={(event) => updateField("startsAt", event.target.value)} type="datetime-local" />

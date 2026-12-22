@@ -24,6 +24,9 @@ export function SiteFooter({ categories, settings }: { categories: CatalogCatego
             <Link className="brand brand--light" href="/">{settings?.storeName ?? "خاتون"}<span>.</span></Link>
             <p>{description}</p>
             {settings?.contactPhone && <p className="footer-contact">تلفن تماس: {settings.contactPhone}</p>}
+            {settings?.contactEmail && (
+              <p className="footer-contact">ایمیل تماس: <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></p>
+            )}
             {settings?.address && <p className="footer-contact">{settings.address}</p>}
             {socialLinks.length > 0 && (
               <div className="footer-social">

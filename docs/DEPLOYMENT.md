@@ -21,6 +21,8 @@ API لاگ‌های ساختاریافتهٔ HTTP را به‌صورت JSON در
 - `/api/v1/health` پاسخ سریع سازگار با نسخه‌های قبلی است.
 - دوره‌های Probe، آستانه‌های هشدار و جزئیات پاسخ‌ها در `docs/MONITORING.md` آمده است.
 
+- ذخیره‌سازی تصاویر آپلودی در Production: پوشهٔ `UPLOAD_DIR` باید روی Volume پایدار یا Object Storage با Backup قرار گیرد؛ سرو استاتیک از مسیر `/uploads/` با `nosniff` انجام می‌شود.
+
 ## الزامات
 - جداسازی Development، Staging و Production
 - مدیریت Secretها در محیط استقرار

@@ -22,3 +22,17 @@ export async function apiRequest<T>(path: string, method: "POST" | "PUT" | "PATC
   }
   return schema.parse(await response.json());
 }
+
+export async function apiUpload<T>(path: string, schema: z.ZodType<T>, formData: FormData): Promise<T> {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+    body: formData,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { message?: string } | null;
+    throw new Error(payload?.message ?? `API request failed (${response.status})`);
+  }
+  return schema.parse(await response.json());
+}

@@ -83,3 +83,15 @@ test("signed-in customer can sign out from the account page", async ({ page }) =
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "وارد حسابت نشده‌ای" })).toBeVisible();
 });
+
+test("signed-in customer can sign out from the header", async ({ page }) => {
+  await loginWithForm(page, CUSTOMER);
+  await expect(page.getByRole("link", { name: "حساب کاربری" })).toBeVisible();
+
+  await page.getByRole("button", { name: "خروج", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("link", { name: "ورود / ثبت‌نام" })).toBeVisible();
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "وارد حسابت نشده‌ای" })).toBeVisible();
+});

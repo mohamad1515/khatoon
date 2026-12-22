@@ -49,6 +49,7 @@
 - `POST /api/v1/admin/banners`
 - `PATCH /api/v1/admin/banners/:id`
 - `DELETE /api/v1/admin/banners/:id`
+- `POST /api/v1/admin/uploads/image`
 
 `GET /api/v1/admin/reports/dashboard` requires `reports.read` and returns `summary` (user/order/revenue/pending/low-stock counts), `pendingReviewCount`, `pendingQuestionCount`, `salesTrend` (14 UTC days of `{ date, revenueToman, orderCount }` including zero days), `orderStatuses` (canonical status sequence with zero-filled counts) and `recentOrders` (latest five orders with customer name).
 
@@ -57,6 +58,8 @@
 `GET /api/v1/admin/settings` requires `settings.read` and returns the singleton store settings row (store name/tagline, shipping cost and free-shipping threshold, contact/address/social links, maintenance state, and about/terms text). `PATCH /api/v1/admin/settings` requires `settings.update`, validates a partial payload without resetting untouched fields, and records a `settings.update` audit entry. `GET /api/v1/settings/public` exposes only public store information (name, tagline, contact, social links, shipping cost/threshold, maintenance notice, and about/terms text) for the storefront.
 
 `GET /api/v1/banners` returns active campaign banners within their `startsAt`/`endsAt` window, ordered by `sortOrder`, and accepts an optional `placement` filter (`home-strip` or `home-campaign`). `GET /api/v1/admin/banners` requires `content.read` and returns every banner. `POST /api/v1/admin/banners`, `PATCH /api/v1/admin/banners/:id`, and `DELETE /api/v1/admin/banners/:id` require `content.update`, validate partial updates without resetting untouched fields, enforce `endsAt` after `startsAt`, and record `banner.create`/`banner.update`/`banner.delete` audit entries.
+
+`POST /api/v1/admin/uploads/image` accepts `multipart/form-data` with a `file` field, requires authentication plus `products.update` or `content.update` (permission checks accept any of the listed keys), and validates JPEG, PNG, or WebP files up to 2 MB including their magic-byte signature. Files are stored under `UPLOAD_DIR` with a random filename and returned as `{ url, fileName, sizeBytes, mimeType }`; the returned URL uses `UPLOAD_PUBLIC_BASE_URL` when it is set and otherwise the request protocol/host. The API serves files from `/uploads/<fileName>` with `X-Content-Type-Options: nosniff`. Invalid, empty, oversized, or mismatched files are rejected with `400`/`413`.
 
 `GET /api/v1/products/:slug/reviews` returns approved reviews with the author's display name, verified-purchase flag, and rating summary (`count` and `averageRating`) for a published product. `POST /api/v1/products/:slug/reviews` requires authentication and an order that contains the product and is not cancelled; each buyer can submit one review per product and it stays `pending` until moderation. `GET /api/v1/admin/reviews` requires `reviews.read` and `PATCH /api/v1/admin/reviews/:id/status` requires `reviews.moderate` with `status` in `pending`, `approved`, or `rejected`.
 
@@ -100,7 +103,7 @@
 - `GET /api/v1/me`
 - `PATCH /api/v1/me`
 - `GET /api/v1/me/addresses`
-## فاز ۳ — احراز هویت در حال پیاده‌سازی
+## احراز هویت (وضعیت فعلی)
 
 - `POST /api/v1/auth/register`: ساخت Customer با رمز هش‌شده و cookie نشست
 - `POST /api/v1/auth/login`: ورود با ایمیل و رمز

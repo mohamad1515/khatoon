@@ -160,6 +160,45 @@ test("CatalogService reads categories, filters and sorts products through real S
   });
 });
 
+test("CatalogService stores, reads, and clears product image URLs", async (t) => {
+  if (!db) return t.skip(unavailableReason);
+  await withRollback(async (tx) => {
+    const suffix = `${RUN_TAG}-product-image`;
+    const { subcategorySlug } = await seedCatalog(tx, suffix);
+    const service = new CatalogService(tx);
+    const slug = `${suffix}-saffron`;
+    const imageUrl = "http://localhost:4000/uploads/test-image.png";
+
+    const created = await service.createProduct({
+      slug,
+      name: "محصول تصویر تست",
+      subcategorySlug,
+      priceToman: 100000,
+      imageUrl,
+      isPublished: true,
+      sortOrder: 0,
+    });
+    assert.equal(created.imageUrl, imageUrl);
+
+    const listed = (await service.getAdminProducts({ sort: "featured", page: 1, pageSize: 100 }))
+      .find((item) => item.slug === slug);
+    assert.equal(listed.imageUrl, imageUrl);
+
+    const published = await service.getProduct(slug);
+    assert.equal(published.imageUrl, imageUrl);
+
+    const updated = await service.updateProduct(slug, {
+      name: "محصول تصویر تست",
+      subcategorySlug,
+      priceToman: 100000,
+      imageUrl: null,
+      isPublished: true,
+      sortOrder: 0,
+    });
+    assert.equal(updated.imageUrl, null);
+  });
+});
+
 test("SettingsService keeps one settings row and persists partial updates", async (t) => {
   if (!db) return t.skip(unavailableReason);
   await withRollback(async (tx) => {

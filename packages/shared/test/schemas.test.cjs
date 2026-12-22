@@ -12,6 +12,7 @@ const {
   forgotPasswordRequestSchema,
   healthReadinessSchema,
   healthResponseSchema,
+  imageUploadResponseSchema,
   loginRequestSchema,
   orderStatusUpdateSchema,
   questionAnswerSchema,
@@ -133,4 +134,31 @@ test("health schemas validate liveness and readiness payloads", () => {
   assert.equal(healthReadinessSchema.safeParse({ status: "error", database: "down", timestamp: "2026-12-21T08:30:00.000Z", uptimeSeconds: 0 }).success, true);
   assert.equal(healthReadinessSchema.safeParse({ status: "error", database: "maybe", timestamp: "2026-12-21T08:30:00.000Z", uptimeSeconds: 1 }).success, false);
   assert.equal(healthReadinessSchema.safeParse({ status: "ok", database: "up", timestamp: "not-a-date", uptimeSeconds: 1 }).success, false);
+});
+
+test("image upload responses require an absolute URL, positive size, and an allowed image type", () => {
+  assert.equal(imageUploadResponseSchema.safeParse({
+    url: "http://localhost:4000/uploads/2b0d1f4e.png",
+    fileName: "2b0d1f4e.png",
+    sizeBytes: 1024,
+    mimeType: "image/png",
+  }).success, true);
+  assert.equal(imageUploadResponseSchema.safeParse({
+    url: "not-a-url",
+    fileName: "2b0d1f4e.png",
+    sizeBytes: 1024,
+    mimeType: "image/png",
+  }).success, false);
+  assert.equal(imageUploadResponseSchema.safeParse({
+    url: "http://localhost:4000/uploads/2b0d1f4e.gif",
+    fileName: "2b0d1f4e.gif",
+    sizeBytes: 1024,
+    mimeType: "image/gif",
+  }).success, false);
+  assert.equal(imageUploadResponseSchema.safeParse({
+    url: "http://localhost:4000/uploads/2b0d1f4e.png",
+    fileName: "2b0d1f4e.png",
+    sizeBytes: 0,
+    mimeType: "image/png",
+  }).success, false);
 });

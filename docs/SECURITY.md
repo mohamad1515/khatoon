@@ -6,7 +6,7 @@
 - [x] Rate Limiting برای ورود و مسیرهای حساس
 - [x] کنترل دسترسی سمت Backend
 - [x] بررسی مالکیت منابع و جلوگیری از IDOR
-- [ ] اعتبارسنجی و محدودیت آپلود فایل
+- [x] اعتبارسنجی و محدودیت آپلود فایل
 - [x] عدم افشای Stack Trace در Production
 - [x] عدم ثبت Secret، Token و داده حساس در Log
 - [x] مدیریت امن Refresh Token و ابطال نشست
@@ -15,6 +15,12 @@
 - [x] کنترل هم‌زمانی موجودی
 - [x] مدیریت Secretها خارج از Git
 - [ ] Backup و تست بازیابی
+## آپلود تصویر
+
+- `POST /api/v1/admin/uploads/image` فقط با نقش‌های دارای `products.update` یا `content.update` در دسترس است.
+- نوع فایل (JPEG/PNG/WebP)، حجم (حداکثر ۲ مگابایت) و امضای بایتی فایل (magic bytes) در Backend بررسی می‌شوند؛ فقط فایل‌های معتبر با نام تصادفی ذخیره می‌شوند.
+- فایل‌ها از مسیر `/uploads/<fileName>` با هدر `X-Content-Type-Options: nosniff` سرو می‌شوند و نام اصلی کاربر هرگز در مسیر ذخیره استفاده نمی‌شود.
+- در Production پوشهٔ `UPLOAD_DIR` باید روی فضای پایدار (Volume/Object Storage) با Backup قرار بگیرد.
 ## Authentication (مرحلهٔ اولیه)
 
 - رمز عبور با scrypt و salt تصادفی هش می‌شود.

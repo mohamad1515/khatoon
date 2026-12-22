@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { catalogProductSchema, catalogProductWriteSchema } from "@khatoon/shared";
 import { z } from "zod";
 import { apiGet, apiRequest } from "@/lib/api";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { categoriesSchema } from "@/lib/products";
 import { TaxonomyManager } from "./taxonomy-manager";
 
@@ -31,6 +32,7 @@ export default function AdminCatalogPage() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
+  const [imageUrl, setImageUrl] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState(false);
@@ -38,6 +40,7 @@ export default function AdminCatalogPage() {
   const [deletingSlug, setDeletingSlug] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const productFormRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +73,24 @@ export default function AdminCatalogPage() {
       product.name.toLocaleLowerCase().includes(term) || product.slug.includes(term),
     );
   }, [products, search]);
+
+  const hasSubcategories = useMemo(
+    () => categories.some((category) => category.subcategories.length > 0),
+    [categories],
+  );
+
+  function startEditing(product: AdminProduct) {
+    setEditingProduct(product);
+    setImageUrl(product.imageUrl ?? "");
+    setError("");
+    setNotice("");
+    requestAnimationFrame(() => productFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  function stopEditing() {
+    setEditingProduct(null);
+    setImageUrl("");
+  }
 
   async function refreshCategories() {
     setCategories(await apiGet("/categories", categoriesSchema));
@@ -117,6 +138,7 @@ export default function AdminCatalogPage() {
         : "/admin/catalog/products";
       await apiRequest(path, editingProduct ? "PATCH" : "POST", mutationResultSchema, validatedInput);
       setEditingProduct(null);
+      setImageUrl("");
       form.reset();
       setNotice("اطلاعات محصول ذخیره شد.");
 
@@ -145,7 +167,10 @@ export default function AdminCatalogPage() {
         z.object({ success: z.boolean() }),
       );
       setProducts((current) => current.filter((item) => item.slug !== product.slug));
-      if (editingProduct?.slug === product.slug) setEditingProduct(null);
+      if (editingProduct?.slug === product.slug) {
+        setEditingProduct(null);
+        setImageUrl("");
+      }
       setNotice("محصول حذف شد.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "حذف محصول ناموفق بود.");
@@ -176,7 +201,10 @@ export default function AdminCatalogPage() {
 
       <section className="admin-panel">
         <h2>{editingProduct ? `ویرایش ${editingProduct.name}` : "افزودن محصول"}</h2>
-        <form className="admin-product-form" key={editingProduct?.slug ?? "new-product"} onSubmit={saveProduct}>
+        {!loading && !hasSubcategories && (
+          <p className="admin-notice" role="status">برای افزودن محصول، ابتدا در بخش «مدیریت دسته‌بندی‌ها» یک دسته و زیر‌دسته بسازید.</p>
+        )}
+        <form ref={productFormRef} className="admin-product-form" key={editingProduct?.slug ?? "new-product"} onSubmit={saveProduct}>
           <label>
             شناسهٔ محصول (slug)
             <input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={160} defaultValue={editingProduct?.slug ?? ""} readOnly={Boolean(editingProduct)} />
@@ -214,10 +242,13 @@ export default function AdminCatalogPage() {
             توضیحات
             <textarea name="description" rows={3} defaultValue={editingProduct?.description ?? ""} />
           </label>
-          <label className="admin-field-wide">
-            نشانی تصویر
-            <input name="imageUrl" type="url" defaultValue={editingProduct?.imageUrl ?? ""} />
-          </label>
+          <div className="admin-image-field admin-field-wide">
+            <label>
+              نشانی تصویر
+              <input name="imageUrl" type="url" maxLength={500} placeholder="https://…" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} />
+            </label>
+            <ImageUploadField id="product-image-upload" value={imageUrl} onChange={setImageUrl} onClear={() => setImageUrl("")} />
+          </div>
           <details className="admin-field-wide">
             <summary>اطلاعات تکمیلی محصول</summary>
             <div className="admin-product-form">
@@ -233,11 +264,11 @@ export default function AdminCatalogPage() {
             نمایش در فروشگاه
           </label>
           <div className="admin-form-actions admin-field-wide">
-            <button className="primary" type="submit" disabled={saving}>
+            <button className="primary" type="submit" disabled={saving || !hasSubcategories}>
               {saving ? "در حال ذخیره…" : editingProduct ? "ذخیرهٔ تغییرات" : "افزودن محصول"}
             </button>
             {editingProduct && (
-              <button className="admin-secondary" type="button" disabled={saving} onClick={() => setEditingProduct(null)}>
+              <button className="admin-secondary" type="button" disabled={saving} onClick={stopEditing}>
                 انصراف از ویرایش
               </button>
             )}
@@ -259,18 +290,26 @@ export default function AdminCatalogPage() {
           <div className="admin-table-wrap">
             <table className="admin-products-table">
               <thead>
-                <tr><th>محصول</th><th>دسته</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr>
+                <tr><th>تصویر</th><th>محصول</th><th>دسته</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr>
               </thead>
               <tbody>
                 {visibleProducts.map((product) => (
                   <tr key={product.slug}>
+                    <td>
+                      {product.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="admin-product-thumb" src={product.imageUrl} alt={`تصویر ${product.name}`} />
+                      ) : (
+                        <span className="badge badge--plain">بدون تصویر</span>
+                      )}
+                    </td>
                     <td><strong>{product.name}</strong><small>{product.slug}</small></td>
                     <td>{product.categoryName} / {product.subcategoryName}</td>
                     <td>{product.priceToman === null ? "ثبت نشده" : `${product.priceToman.toLocaleString("fa-IR")} تومان`}</td>
                     <td>{product.isPublished ? "منتشرشده" : "پیش‌نویس"}</td>
                     <td>
                       <div className="admin-row-actions">
-                        <button className="admin-secondary" type="button" onClick={() => setEditingProduct(product)}>ویرایش</button>
+                        <button className="admin-secondary" type="button" onClick={() => startEditing(product)}>ویرایش</button>
                         <button className="admin-danger" type="button" disabled={deletingSlug === product.slug} onClick={() => deleteProduct(product)}>
                           {deletingSlug === product.slug ? "در حال حذف…" : "حذف"}
                         </button>

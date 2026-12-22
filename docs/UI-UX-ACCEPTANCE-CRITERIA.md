@@ -74,7 +74,7 @@ Use this checklist during implementation reviews. A page must not be marked comp
 - [ ] Filters and sorting work.
 - [ ] Destructive actions require confirmation.
 - [ ] Forms show field-level validation.
-- [ ] Image upload validates file type and size.
+- [x] Image upload validates file type and size.
 - [ ] Inventory and expiry warnings are understandable.
 - [x] Important admin actions are auditable.
 

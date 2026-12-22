@@ -1,4 +1,4 @@
-﻿# وضعیت پیاده‌سازی — 2026-12-21
+﻿# وضعیت پیاده‌سازی — 2026-12-22
 
 ## Storefront غذایی
 - [x] دسته‌بندی و کارت نمونه برای ادویه، رب، سبزی و مواد پخته
@@ -16,6 +16,8 @@
 - [x] صفحات ورود و ثبت‌نام به API متصل‌اند
 - [x] خروج از حساب در صفحهٔ حساب با پاک‌سازی سبد/علاقه‌مندی محلی (`resetShopState`) و بازگشت به صفحهٔ اصلی، همراه با تست E2E
 - [x] مدیریت آدرس‌ها در صفحهٔ حساب: ویرایش درجا، حذف با تأیید دو مرحله‌ای و «پیش‌فرض کردن»؛ APIهای `PATCH/DELETE /api/v1/me/addresses/:id` با کنترل مالکیت، حفظ یک آدرس پیش‌فرض و ارتقای آدرس جانشین پس از حذف پیش‌فرض
+- [x] خروج از حساب در سرصفحه و منوی موبایل (علاوه بر صفحهٔ حساب) با بستن نشست، پاک‌سازی سبد/علاقه‌مندی محلی و بازگشت به صفحهٔ اصلی + تست E2E
+- [x] نمایش ایمیل تماس فروشگاه از تنظیمات عمومی در فوتر
 
 ## سفارش
 - [x] Checkout با آدرس، قیمت سروری، snapshot اقلام و رزرو موجودی
@@ -41,6 +43,8 @@
 - [x] منوی مشترک مدیریت (`AdminNav`) در همهٔ صفحه‌های `/admin`
 - [x] رفع بازنویسی مقدار پیش‌فرض در به‌روزرسانی جزئی کوپن (مثلاً تغییر `isActive` دیگر `minimumSubtotalToman` را صفر نمی‌کند)
 - [x] مدیریت محتوا و بنرهای کمپین (`/admin/banners`): جایگاه‌های `home-strip` و `home-campaign`، بازهٔ نمایش/ترتیب/وضعیت، API عمومی `GET /api/v1/banners`، نمایش در صفحهٔ اصلی و Audit Log
+- [x] سامانهٔ آپلود تصویر: `POST /api/v1/admin/uploads/image` با مجوز `products.update` یا `content.update`، اعتبارسنجی MIME/حجم/امضای فایل (JPEG/PNG/WebP تا ۲ مگابایت)، ذخیره با نام تصادفی در `UPLOAD_DIR` و سرو استاتیک `/uploads/` با `nosniff`؛ فیلد «بارگذاری تصویر» در فرم‌های محصول و بنر
+- [x] تکمیل مدیریت تصویر محصولات در `/admin/catalog`: پیش‌نمایش تصویر در فرم و ستون «تصویر» در جدول محصولات (یا نشان «بدون تصویر»)، دکمهٔ «حذف تصویر»، اسکرول خودکار به فرم در ویرایش، راهنمای ساخت زیر‌دسته و غیرفعال‌شدن افزودن محصول تا ساخت زیر‌دسته؛ پشتیبانی `UPLOAD_PUBLIC_BASE_URL` برای ساخت لینک تصاویر پشت Proxy؛ تست E2E ساخت محصول با تصویر و نمایش در فروشگاه + حذف تصویر و تست یکپارچهٔ ذخیره/پاک‌شدن `imageUrl`
 - [x] صفحهٔ تنظیمات فروشگاه (`/admin/settings`): نام/شعار، هزینهٔ ارسال و آستانهٔ ارسال رایگان، تماس/نشانی/شبکه‌های اجتماعی، حالت تعمیر/فروش فعال و متن دربارهٔ ما/قوانین؛ API مدیریتی و عمومی + Audit
 
 ## زیرساخت
@@ -51,11 +55,11 @@
 - migration `0012_gifted_spyke.sql` برای `admin_audit_logs` و مجوز `audit.read` روی PostgreSQL ابری اعمال شد.
 - migration `0013_lively_korvac.sql` برای جدول `store_settings` روی PostgreSQL ابری اعمال شد.
 - migration `0014_real_saracen.sql` برای جدول `campaign_banners` و مجوزهای `content.read`/`content.update` روی PostgreSQL ابری اعمال شد و مجوزهای Admin/Super Admin بررسی شدند.
-- تست واحد Backend: ۳۹ تست موفق (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر، ۶ تست لاگ‌گیری و ۴ تست قواعد سلامت liveness/readiness اضافه شد).
-- تست یکپارچهٔ دیتابیس/Repository: ۷ تست موفق روی PostgreSQL واقعی (`backend/test/integration/repository.integration.test.cjs`) با Transaction و Rollback (بدون باقی‌ماندن داده) و auto-skip در نبود دیتابیس؛ پوشش کاتالوگ، تنظیمات، بنرها، Checkout/موجودی/گذارهای سفارش، مدیریت آدرس‌ها (مالکیت، آدرس پیش‌فرض و ارتقای جانشین) و محدودیت‌های دیتابیس. مجموع تست‌های Backend: ۴۶ مورد.
-- تست‌های اعتبارسنجی Schemaهای مشترک: ۱۱ تست موفق (`packages/shared/test/schemas.test.cjs`) که در `pnpm verify` و CI اجرا می‌شوند.
+- تست واحد Backend: مجموع ۶۶ تست موفق (۵۹ تست واحد شامل ۳ تست قواعد مجوز و ۸ تست قواعد آپلود تصویر + ۷ تست یکپارچهٔ دیتابیس). (۵ تست هزینهٔ ارسال، ۴ تست نمایش بنر، ۶ تست لاگ‌گیری، ۴ تست قواعد سلامت، ۸ تست آپلود تصویر و ۳ تست مجوز در مجموعهٔ واحد هستند.)
+- تست یکپارچهٔ دیتابیس/Repository: ۷ تست موفق روی PostgreSQL واقعی (`backend/test/integration/repository.integration.test.cjs`) با Transaction و Rollback (بدون باقی‌ماندن داده) و auto-skip در نبود دیتابیس؛ پوشش کاتالوگ، تنظیمات، بنرها، Checkout/موجودی/گذارهای سفارش، مدیریت آدرس‌ها (مالکیت، آدرس پیش‌فرض و ارتقای جانشین)، ذخیره/پاک‌شدن تصویر محصول و محدودیت‌های دیتابیس. مجموع تست‌های Backend: ۶۶ مورد.
+- تست‌های اعتبارسنجی Schemaهای مشترک: ۱۲ تست موفق (`packages/shared/test/schemas.test.cjs`) که در `pnpm verify` و CI اجرا می‌شوند (شامل اسکیمای پاسخ آپلود تصویر).
 - تست‌های فرانت‌اند: ۱۱ تست موفق با Vitest + Testing Library + jsdom (کامپوننت‌های Price، EmptyState، Pagination، Breadcrumb و helpers قالب‌بندی) که در `pnpm verify` و CI اجرا می‌شوند.
-- تست‌های E2E با Playwright و Mock API حالت‌دار (`frontend/e2e/mock-api.mjs`): ۶ تست ویترین، ۵ تست احراز هویت (`auth.spec.ts` شامل خروج از حساب)، ۲ تست Checkout (`checkout.spec.ts`)، ۳ تست پنل ادمین (`admin.spec.ts`)، ۱ تست حساب کاربری (`account.spec.ts`) و ۴ تست Visual regression؛ مجموع ۲۱ تست موفق. Mock API نشست cookie، سبد، علاقه‌مندی، آدرس، سفارش و مسیرهای ادمین را در حافظه نگه می‌دارد و `POST /__test__/reset` وضعیت را پیش از هر تست بازنشانی می‌کند. کاربران آزمایشی: `customer@khatoon.test` و `admin@khatoon.test` (رمز `khatoon1234`). اجرا: `pnpm --filter @khatoon/web test:e2e` و به‌روزرسانی مبناها: `pnpm --filter @khatoon/web test:e2e:update`.
+- تست‌های E2E با Playwright و Mock API حالت‌دار (`frontend/e2e/mock-api.mjs`): ۶ تست ویترین، ۶ تست احراز هویت (`auth.spec.ts` شامل خروج از حساب و سرصفحه)، ۲ تست Checkout (`checkout.spec.ts`)، ۵ تست پنل ادمین (`admin.spec.ts` شامل آپلود تصویر بنر و ساخت محصول با تصویر واقعی و حذف آن)، ۱ تست حساب کاربری (`account.spec.ts`) و ۴ تست Visual regression؛ مجموع ۲۴ تست موفق. Mock API نشست cookie، سبد، علاقه‌مندی، آدرس، سفارش، بنرها، آپلود تصویر و مسیرهای ادمین را در حافظه نگه می‌دارد و `POST /__test__/reset` وضعیت را پیش از هر تست بازنشانی می‌کند. کاربران آزمایشی: `customer@khatoon.test` و `admin@khatoon.test` (رمز `khatoon1234`). اجرا: `pnpm --filter @khatoon/web test:e2e` و به‌روزرسانی مبناها: `pnpm --filter @khatoon/web test:e2e:update`.
 - Health و مانیتورینگ: `/api/v1/health` (سازگار)، `/api/v1/health/live` و `/api/v1/health/ready` (بررسی `select 1` با مهلت ۲ ثانیه و پاسخ ۲۰۰/۵۰۳) در `HealthController`؛ قواعد در `backend/src/health/health-rules.ts`، تست واحد در `backend/test/health/health-rules.test.cjs` و سند هشدارها/Probeها در `docs/MONITORING.md`.
 - اهداف و روش اندازه‌گیری عملکرد در `docs/PERFORMANCE.md` تعریف شد (LCP/INP/CLS، TTFB، حجم JS اولیه و زمان پاسخ API)؛ اندازه‌گیری رسمی نیازمند محیط Staging است.
 - سند زندهٔ `docs/UI_PRODUCT_EXPERIENCE.md` با هویت بصری، نقشهٔ صفحه‌ها، قواعد نمایش محصول/بنر و ایده‌های آیندهٔ UI اضافه شد (لینک README).

@@ -11,5 +11,6 @@ import { QuestionsModule } from "./questions/questions.module";
 import { AuditModule } from "./audit/audit.module";
 import { SettingsModule } from "./settings/settings.module";
 import { ContentModule } from "./content/content.module";
-@Module({ imports: [DatabaseModule, AuthModule, CatalogModule, CartModule, OrdersModule, AdminModule, ReviewsModule, QuestionsModule, AuditModule, SettingsModule, ContentModule], controllers: [HealthController] })
+import { UploadsModule } from "./uploads/uploads.module";
+@Module({ imports: [DatabaseModule, AuthModule, CatalogModule, CartModule, OrdersModule, AdminModule, ReviewsModule, QuestionsModule, AuditModule, SettingsModule, ContentModule, UploadsModule], controllers: [HealthController] })
 export class AppModule {}
