@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { publicStoreSettingsSchema, type PublicStoreSettings } from "@khatoon/shared";
 import { apiGet } from "@/lib/api";
 import { categoriesSchema, type CatalogCategory } from "@/lib/products";
+import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 
@@ -14,6 +15,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   ]);
   return (
     <>
+      <AnnouncementBar />
       <SiteHeader categories={categories} />
       {settings && !settings.isStoreEnabled && (
         <div className="store-maintenance-notice" role="status">

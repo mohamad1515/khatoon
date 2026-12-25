@@ -3,6 +3,21 @@
 .brand span { color: var(--gold); }
 .brand--light { color: var(--white); }
 
+/* ===== Announcement ticker ===== */
+/* Loops by sliding the track exactly one half of its width (translateX(50%)): the text
+   leaves the page on the right edge and the next copy enters from the left edge. */
+.announcement-bar { position: relative; overflow: hidden; padding-block: var(--space-2); background: var(--green-900); color: var(--cream); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+.announcement-bar::before, .announcement-bar::after { content: ""; position: absolute; inset-block: 0; z-index: 1; width: clamp(22px, 4vw, 48px); pointer-events: none; }
+.announcement-bar::before { left: 0; background: linear-gradient(to right, var(--green-900), transparent); }
+.announcement-bar::after { right: 0; background: linear-gradient(to left, var(--green-900), transparent); }
+.announcement-track { display: flex; width: max-content; animation: announcement-ticker 45s linear infinite; will-change: transform; }
+.announcement-half { display: flex; flex: none; align-items: center; gap: var(--space-6); padding-inline-end: var(--space-6); }
+.announcement-item { display: inline-flex; align-items: center; gap: var(--space-3); line-height: 1.6; white-space: nowrap; }
+.announcement-star { flex: none; color: var(--gold); }
+@keyframes announcement-ticker { to { transform: translateX(50%); } }
+@media (min-width: 768px) { .announcement-bar { font-size: var(--fs-sm); } }
+@media (prefers-reduced-motion: reduce) { .announcement-track { animation: none; } }
+
 /* ===== Header ===== */
 .site-header { position: sticky; top: 0; z-index: var(--z-header); background: rgb(246 242 233 / 0.92); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
 .header-row { display: flex; align-items: center; gap: var(--space-6); min-height: var(--header-height); }
@@ -35,6 +50,11 @@
 .header-search { position: relative; display: flex; align-items: center; color: var(--color-text-soft); }
 .header-search svg { position: absolute; inset-inline-start: var(--space-4); pointer-events: none; }
 .header-search input { padding-inline-start: 46px; min-height: 44px; border-radius: var(--radius-pill); background: var(--white); border-color: var(--line); }
+.header-search input::placeholder {
+  font-size: 12px;
+  text-align: right;
+  opacity: 0.7;
+}
 .header-actions { display: flex; align-items: center; gap: var(--space-1); }
 .header-login { margin-inline-start: var(--space-2); }
 

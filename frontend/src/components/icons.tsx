@@ -3,7 +3,7 @@ import type { SVGProps } from "react";
 type IconName =
   | "search" | "close" | "menu" | "heart" | "bag" | "user" | "chevron-down" | "chevron-left" | "chevron-right"
   | "arrow-left" | "arrow-right" | "plus" | "minus" | "eye" | "eye-off" | "check" | "filter" | "trash" | "leaf"
-  | "truck" | "shield" | "package" | "logout";
+  | "truck" | "shield" | "package" | "logout" | "star";
 
 const paths: Record<IconName, React.ReactNode> = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></>,
@@ -29,6 +29,7 @@ const paths: Record<IconName, React.ReactNode> = {
   shield: <><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></>,
   package: <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></>,
   logout: <><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="m15 8 4 4-4 4" /><path d="M19 12H9" /></>,
+  star: <path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.6Z" />,
 };
 
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, "name">) {

@@ -80,11 +80,11 @@ export function SiteHeader({ categories }: { categories: CatalogCategory[] }) {
   }
 
   const searchForm = (
-    <form className="header-search" role="search" onSubmit={search}>
+    <form className="header-search" role="search" onSubmit={search} >
       <label className="visually-hidden" htmlFor="site-search">جستجوی محصولات</label>
-      <Icon name="search" size={20} />
       <input id="site-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-        placeholder="جستجوی ادویه، سبزی خشک، چاشنی…" maxLength={160} autoComplete="off" />
+        placeholder="جستجوی محصولات…" maxLength={100} />
+      <Icon name="search" size={20} />
     </form>
   );
 
