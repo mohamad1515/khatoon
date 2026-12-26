@@ -17,41 +17,45 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const { cart, add, changeQuantity, removeFromCart } = useShopState();
   const [products, setProducts] = useState<Record<string, Product>>({});
   const [failed, setFailed] = useState<string[]>([]);
+  const [attempt, setAttempt] = useState(0);
   useDialog(open, ref, onClose);
 
   const slugs = useMemo(() => Object.keys(cart).filter((slug) => cart[slug] > 0), [cart]);
-  const missing = slugs.filter((slug) => !products[slug] && !failed.includes(slug));
-  const missingKey = missing.join(",");
+  const slugsKey = slugs.join(",");
+  const loading = slugs.some((slug) => !products[slug] && !failed.includes(slug));
 
+  // با هر بار باز شدن سبد، قیمت‌ها تازه می‌شوند و خطاهای قبلی دوباره امتحان می‌شوند
   useEffect(() => {
-    if (!open || !missingKey) return;
+    if (!open || !slugsKey) return;
     let active = true;
-    const wanted = missingKey.split(",");
-    Promise.all(wanted.map(async (slug) => {
-      try {
-        return await apiGet(`/products/${encodeURIComponent(slug)}`, productsSchema.element);
-      } catch {
-        return null;
-      }
-    })).then((results) => {
+    const wanted = slugsKey.split(",");
+    Promise.allSettled(
+      wanted.map((slug) => apiGet(`/products/${encodeURIComponent(slug)}`, productsSchema.element)),
+    ).then((results) => {
       if (!active) return;
-      const loaded = results.filter((item): item is Product => item !== null);
-      setProducts((current) => ({ ...current, ...Object.fromEntries(loaded.map((item) => [item.slug, item])) }));
-      const loadedSlugs = new Set(loaded.map((item) => item.slug));
-      const bad = wanted.filter((slug) => !loadedSlugs.has(slug));
-      if (bad.length) setFailed((current) => [...current, ...bad]);
+      const fetched: Record<string, Product> = {};
+      const bad: string[] = [];
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") fetched[wanted[index]] = result.value;
+        else bad.push(wanted[index]);
+      });
+      setProducts((current) => ({ ...current, ...fetched }));
+      setFailed(bad);
     });
     return () => { active = false; };
-  }, [open, missingKey]);
+  }, [open, slugsKey, attempt]);
 
   if (!open) return null;
 
   const items = slugs
     .map((slug) => products[slug])
     .filter((product): product is PricedProduct => Boolean(product) && product.priceToman !== null);
-  const count = items.reduce((sum, product) => sum + cart[product.slug], 0);
+  // کالاهایی که بارگذاری نشده‌اند یا دیگر قیمت ندارند؛ نباید بی‌صدا پنهان شوند
+  const unavailable = slugs.filter((slug) =>
+    products[slug] ? products[slug].priceToman === null : failed.includes(slug),
+  );
+  const count = slugs.reduce((sum, slug) => sum + cart[slug], 0);
   const total = items.reduce((sum, product) => sum + product.priceToman * cart[product.slug], 0);
-  const loading = missing.length > 0;
 
   async function change(slug: string, delta: number) {
     const persisted = delta > 0 ? await add(slug) : await changeQuantity(slug, delta);
@@ -81,7 +85,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
               </div>
             ))}
           </div>
-        ) : items.length === 0 ? (
+        ) : slugs.length === 0 ? (
           <div className="drawer-body drawer-empty">
             <span className="empty-icon"><Icon name="bag" size={28} /></span>
             <p>سبد خریدت خالی است.</p>
@@ -106,7 +110,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                       <div className="stepper stepper--sm">
                         <button type="button" aria-label={`کاهش تعداد ${product.name}`} onClick={() => void change(product.slug, -1)}>−</button>
                         <b className="num" aria-live="polite">{formatNumber(cart[product.slug])}</b>
-                        <button type="button" aria-label={`افزایش تعداد ${product.name}`} onClick={() => void change(product.slug, 1)}>+</button>
+                        <button type="button" aria-label={`افزایش تعداد ${product.name}`} disabled={cart[product.slug] >= 99} onClick={() => void change(product.slug, 1)}>+</button>
                       </div>
                       <strong className="num">{toman(product.priceToman * cart[product.slug])}</strong>
                     </div>
@@ -115,11 +119,28 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     onClick={() => void remove(product.slug)}><Icon name="trash" size={18} /></button>
                 </li>
               ))}
+              {unavailable.map((slug) => (
+                <li className="cart-row" key={slug}>
+                  <div className="cart-info">
+                    <span className="cart-name">{products[slug]?.name ?? "این کالا بارگذاری نشد"}</span>
+                    <small className="muted">{products[slug] ? "فعلاً قابل خرید نیست" : "اتصال را بررسی کنید"}</small>
+                  </div>
+                  <button type="button" className="icon-btn cart-remove" aria-label="حذف از سبد"
+                    onClick={() => void remove(slug)}><Icon name="trash" size={18} /></button>
+                </li>
+              ))}
             </ul>
             <div className="drawer-foot">
-              <div className="cart-total"><span>جمع تقریبی</span><b className="num">{toman(total)}</b></div>
-              <p className="muted" style={{ fontSize: "var(--fs-xs)" }}>هزینهٔ ارسال در مرحلهٔ بعد محاسبه می‌شود.</p>
-              <Link className="btn btn--block" href="/checkout" onClick={onClose}>ادامه برای تکمیل خرید</Link>
+              {failed.length > 0 && (
+                <button type="button" className="btn btn--secondary btn--block" onClick={() => setAttempt((n) => n + 1)}>تلاش دوباره</button>
+              )}
+              {items.length > 0 && (
+                <>
+                  <div className="cart-total"><span>جمع تقریبی</span><b className="num">{toman(total)}</b></div>
+                  <p className="muted" style={{ fontSize: "var(--fs-xs)" }}>هزینهٔ ارسال در مرحلهٔ بعد محاسبه می‌شود.</p>
+                  <Link className="btn btn--block" href="/checkout" onClick={onClose}>ادامه برای تکمیل خرید</Link>
+                </>
+              )}
             </div>
           </>
         )}

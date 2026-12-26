@@ -1,0 +1,130 @@
+/* رنگ‌ها: این مقادیر را به متغیرهای تم خودتان وصل کنید */
+.header {
+  --h-surface: #fff;
+  --h-text: #2a1f24;
+  --h-muted: #74666c;
+  --h-line: #eadfe3;
+  --h-tint: #f8eef1;
+  --h-accent: #8a2846;
+}
+/* اولویت صفر تا sticky موجود در استایل سراسری حفظ شود */
+:where(.header) { position: relative; z-index: 30; }
+
+/* ناوبری */
+.header .navItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--h-text);
+  font: inherit;
+  cursor: pointer;
+}
+.header .navItem:hover,
+.header .navItem[aria-expanded="true"] { background: var(--h-tint); }
+.header .navItem[aria-current="page"],
+.header .navItem[data-current] { color: var(--h-accent); font-weight: 700; }
+.header .navItem svg { transition: rotate 0.2s; }
+.header .navItem[aria-expanded="true"] svg { rotate: 180deg; }
+
+/* جستجو */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--h-line);
+  border-radius: 999px;
+  background: var(--h-surface);
+  color: var(--h-muted);
+}
+.search:focus-within { border-color: var(--h-accent); box-shadow: 0 0 0 3px var(--h-tint); }
+.header .search input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 2.6rem;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--h-text);
+  font: inherit;
+}
+.search input::-webkit-search-cancel-button { display: none; }
+.search button { display: grid; padding: 0.25rem; border: 0; background: none; color: inherit; cursor: pointer; }
+
+/* مگامنو */
+.megaWrap { position: absolute; inset-block-start: 100%; inset-inline: 0; }
+.mega {
+  overflow: hidden;
+  border: 1px solid var(--h-line);
+  border-radius: 0 0 1.25rem 1.25rem;
+  background: var(--h-surface);
+  color: var(--h-text);
+  box-shadow: 0 24px 48px -24px rgb(74 20 40 / 0.35);
+}
+/* ارتفاع محدود به صفحه؛ هر ستون جداگانه اسکرول می‌خورد */
+.megaGrid {
+  display: grid;
+  grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  block-size: min(28rem, calc(100vh - 9rem));
+  block-size: min(28rem, calc(100dvh - 9rem));
+}
+.rail, .pane { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.rail { margin: 0; padding: 0.75rem; list-style: none; background: var(--h-tint); }
+.rail button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  inline-size: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rail button svg { margin-inline-start: auto; flex: none; rotate: 90deg; opacity: 0; }
+.rail button[aria-pressed="true"] { background: var(--h-surface); color: var(--h-accent); font-weight: 700; }
+.rail button[aria-pressed="true"] svg { opacity: 1; }
+.pane { padding: 1.5rem; }
+.paneHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--h-line);
+}
+.paneHead h2 { margin: 0; font-size: 1.25rem; }
+.header .paneHead a { color: var(--h-accent); white-space: nowrap; }
+.subs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.header .subs a { display: block; padding: 0.5rem 0.6rem; border-radius: 0.5rem; color: var(--h-text); }
+.header .subs a:hover { background: var(--h-tint); color: var(--h-accent); }
+.empty { margin: 0; padding: 1.5rem; color: var(--h-muted); }
+
+.header button:focus-visible,
+.header a:focus-visible { outline: 2px solid var(--h-accent); outline-offset: -2px; }
+
+/* منوی موبایل با دسته‌های زیاد */
+.drawerScroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+@media (prefers-reduced-motion: reduce) {
+  .header .navItem svg { transition: none; }
+}
