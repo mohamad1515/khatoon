@@ -41,6 +41,9 @@ export class SettingsService {
       freeShippingThresholdToman: settings.freeShippingThresholdToman,
       isStoreEnabled: settings.isStoreEnabled,
       maintenanceMessage: settings.maintenanceMessage,
+      announcementText: settings.announcementText,
+      announcementBackgroundColor: settings.announcementBackgroundColor,
+      isAnnouncementEnabled: settings.isAnnouncementEnabled,
     };
   }
 
@@ -63,6 +66,11 @@ export class SettingsService {
         ...(input.termsText !== undefined ? { termsText: input.termsText } : {}),
         ...(input.isStoreEnabled !== undefined ? { isStoreEnabled: input.isStoreEnabled } : {}),
         ...(input.maintenanceMessage !== undefined ? { maintenanceMessage: input.maintenanceMessage } : {}),
+        ...(input.announcementText !== undefined ? { announcementText: input.announcementText } : {}),
+        ...(input.announcementBackgroundColor !== undefined
+          ? { announcementBackgroundColor: input.announcementBackgroundColor }
+          : {}),
+        ...(input.isAnnouncementEnabled !== undefined ? { isAnnouncementEnabled: input.isAnnouncementEnabled } : {}),
         updatedAt: new Date(),
       })
       .where(eq(storeSettings.key, STORE_SETTINGS_KEY))

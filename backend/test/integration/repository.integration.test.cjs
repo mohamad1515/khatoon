@@ -210,19 +210,30 @@ test("SettingsService keeps one settings row and persists partial updates", asyn
       storeName: "خاتون تست",
       shippingCostToman: 45000,
       freeShippingThresholdToman: 500000,
+      announcementText: "خط اول\nخط دوم",
+      announcementBackgroundColor: "#123456",
+      isAnnouncementEnabled: false,
     });
     assert.equal(updated.storeName, "خاتون تست");
     assert.equal(updated.shippingCostToman, 45000);
     assert.equal(updated.freeShippingThresholdToman, 500000);
+    assert.equal(updated.announcementText, "خط اول\nخط دوم");
+    assert.equal(updated.announcementBackgroundColor, "#123456");
+    assert.equal(updated.isAnnouncementEnabled, false);
 
     const publicSettings = await service.getPublicSettings();
     assert.equal(publicSettings.shippingCostToman, 45000);
     assert.equal(publicSettings.freeShippingThresholdToman, 500000);
+    assert.equal(publicSettings.announcementText, "خط اول\nخط دوم");
+    assert.equal(publicSettings.announcementBackgroundColor, "#123456");
+    assert.equal(publicSettings.isAnnouncementEnabled, false);
 
     const partial = await service.updateSettings({ isStoreEnabled: false });
     assert.equal(partial.shippingCostToman, 45000);
     assert.equal(partial.freeShippingThresholdToman, 500000);
     assert.equal(partial.isStoreEnabled, false);
+    assert.equal(partial.announcementBackgroundColor, "#123456");
+    assert.equal(partial.isAnnouncementEnabled, false);
 
     const rows = await tx.select().from(storeSettings);
     assert.equal(rows.length, 1);

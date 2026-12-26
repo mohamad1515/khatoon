@@ -33,7 +33,7 @@
 - مجوزهای `content.read`/`content.update` در migration به Admin و Super Admin داده می‌شوند
 
 ## تنظیمات فروشگاه — پیاده‌سازی فاز ۷
-- `store_settings`: جدول تک‌سطری با کلید ثابت `store`، نام و شعار فروشگاه، `shipping_cost_toman` و آستانهٔ اختیاری `free_shipping_threshold_toman`، اطلاعات تماس/نشانی، نشانی شبکه‌های اجتماعی، متن دربارهٔ ما/قوانین، وضعیت فروش (`is_store_enabled`) و پیام حالت تعمیر
+- `store_settings`: جدول تک‌سطری با کلید ثابت `store`، نام و شعار فروشگاه، `shipping_cost_toman` و آستانهٔ اختیاری `free_shipping_threshold_toman`، اطلاعات تماس/نشانی، نشانی شبکه‌های اجتماعی، متن دربارهٔ ما/قوانین، وضعیت فروش (`is_store_enabled`)، پیام حالت تعمیر و تنظیمات نوار اطلاع‌رسانی (`announcement_text` چندخطی، `announcement_background_color` با قید قالب `#RRGGBB` و `is_announcement_enabled`)
 - قید CHECK برای تک‌سطری بودن (کلید فقط `store`) و نامنفی بودن هزینه‌ها
 - API مدیریتی با `settings.read`/`settings.update` و API عمومی برای ویترین
 

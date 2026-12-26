@@ -15,7 +15,11 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   ]);
   return (
     <>
-      <AnnouncementBar />
+      <AnnouncementBar
+        text={settings?.announcementText}
+        backgroundColor={settings?.announcementBackgroundColor}
+        enabled={settings?.isAnnouncementEnabled ?? true}
+      />
       <SiteHeader categories={categories} />
       {settings && !settings.isStoreEnabled && (
         <div className="store-maintenance-notice" role="status">

@@ -99,6 +99,9 @@ const publicSettings = {
   freeShippingThresholdToman: null,
   isStoreEnabled: true,
   maintenanceMessage: null,
+  announcementText: "ارسال بالای ۲ میلیون تومان ارسال رایگان در تهران\nپشتیبانی از ۷ صبح تا ۱۰ شب",
+  announcementBackgroundColor: "#263d32",
+  isAnnouncementEnabled: true,
 };
 
 const productBySlug = new Map(products.map((product) => [product.slug, product]));

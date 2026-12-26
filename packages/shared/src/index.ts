@@ -310,9 +310,17 @@ export const storeSettingsSchema = z.object({
   termsText: z.string().nullable(),
   isStoreEnabled: z.boolean(),
   maintenanceMessage: z.string().nullable(),
+  announcementText: z.string(),
+  announcementBackgroundColor: z.string(),
+  isAnnouncementEnabled: z.boolean(),
   updatedAt: z.iso.datetime(),
 });
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;
+
+const announcementColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9A-Fa-f]{6}$/, { message: "رنگ باید کد شش‌رقمی مانند #263d32 باشد" });
 
 export const storeSettingsUpdateSchema = z.object({
   storeName: z.string().trim().min(1).max(120).optional(),
@@ -329,6 +337,9 @@ export const storeSettingsUpdateSchema = z.object({
   termsText: z.string().trim().min(1).nullable().optional(),
   isStoreEnabled: z.boolean().optional(),
   maintenanceMessage: z.string().trim().min(1).max(500).nullable().optional(),
+  announcementText: z.string().trim().min(1).max(500).optional(),
+  announcementBackgroundColor: announcementColorSchema.optional(),
+  isAnnouncementEnabled: z.boolean().optional(),
 });
 export type StoreSettingsUpdate = z.infer<typeof storeSettingsUpdateSchema>;
 
@@ -347,6 +358,9 @@ export const publicStoreSettingsSchema = z.object({
   freeShippingThresholdToman: z.number().int().nonnegative().nullable(),
   isStoreEnabled: z.boolean(),
   maintenanceMessage: z.string().nullable(),
+  announcementText: z.string(),
+  announcementBackgroundColor: z.string(),
+  isAnnouncementEnabled: z.boolean(),
 });
 export type PublicStoreSettings = z.infer<typeof publicStoreSettingsSchema>;
 

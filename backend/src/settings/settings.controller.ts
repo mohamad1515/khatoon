@@ -25,6 +25,9 @@ const settingsFieldLabels: Record<keyof StoreSettingsUpdate, string> = {
   termsText: "متن قوانین",
   isStoreEnabled: "وضعیت فروش",
   maintenanceMessage: "پیام حالت تعمیر",
+  announcementText: "متن نوار اطلاع‌رسانی",
+  announcementBackgroundColor: "رنگ نوار اطلاع‌رسانی",
+  isAnnouncementEnabled: "وضعیت نوار اطلاع‌رسانی",
 };
 
 @ApiTags("settings")

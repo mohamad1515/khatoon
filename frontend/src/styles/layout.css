@@ -4,17 +4,29 @@
 .brand--light { color: var(--white); }
 
 /* ===== Announcement ticker ===== */
-/* Loops by sliding the track exactly one half of its width (translateX(50%)): the text
-   leaves the page on the right edge and the next copy enters from the left edge. */
-.announcement-bar { position: relative; overflow: hidden; padding-block: var(--space-2); background: var(--green-900); color: var(--cream); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+/* Two notices are on screen at once: the viewport is split into two half-width slots and
+   the track holds two copies of the notice list, sliding by exactly one round. When a
+   notice passes the middle of the bar it leaves and the next one enters from the other side. */
+.announcement-bar {
+  --announcement-bg: var(--green-900);
+  --announcement-fg: var(--cream);
+  --announcement-count: 1;
+  --announcement-round-duration: 4s;
+  position: relative; overflow: hidden; padding-block: var(--space-2);
+  background: var(--announcement-bg); color: var(--announcement-fg);
+  font-size: var(--fs-xs); font-weight: var(--fw-medium);
+}
 .announcement-bar::before, .announcement-bar::after { content: ""; position: absolute; inset-block: 0; z-index: 1; width: clamp(22px, 4vw, 48px); pointer-events: none; }
-.announcement-bar::before { left: 0; background: linear-gradient(to right, var(--green-900), transparent); }
-.announcement-bar::after { right: 0; background: linear-gradient(to left, var(--green-900), transparent); }
-.announcement-track { display: flex; width: max-content; animation: announcement-ticker 45s linear infinite; will-change: transform; }
-.announcement-half { display: flex; flex: none; align-items: center; gap: var(--space-6); padding-inline-end: var(--space-6); }
-.announcement-item { display: inline-flex; align-items: center; gap: var(--space-3); line-height: 1.6; white-space: nowrap; }
+.announcement-bar::before { left: 0; background: linear-gradient(to right, var(--announcement-bg), transparent); }
+.announcement-bar::after { right: 0; background: linear-gradient(to left, var(--announcement-bg), transparent); }
+.announcement-viewport { position: relative; overflow: hidden; }
+.announcement-track { display: flex; width: 100%; animation: announcement-flow var(--announcement-round-duration) linear infinite; will-change: transform; }
+.announcement-item {
+  display: flex; flex: 0 0 50%; align-items: center; justify-content: center; gap: var(--space-3);
+  min-width: 0; padding-inline: var(--space-3); text-align: center; line-height: 1.6;
+}
 .announcement-star { flex: none; color: var(--gold); }
-@keyframes announcement-ticker { to { transform: translateX(50%); } }
+@keyframes announcement-flow { to { transform: translateX(calc(var(--announcement-count) * 50%)); } }
 @media (min-width: 768px) { .announcement-bar { font-size: var(--fs-sm); } }
 @media (prefers-reduced-motion: reduce) { .announcement-track { animation: none; } }
 

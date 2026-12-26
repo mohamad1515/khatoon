@@ -20,7 +20,14 @@ type SettingsForm = {
   termsText: string;
   isStoreEnabled: boolean;
   maintenanceMessage: string;
+  announcementText: string;
+  announcementBackgroundColor: string;
+  isAnnouncementEnabled: boolean;
 };
+
+const DEFAULT_ANNOUNCEMENT_TEXT =
+  "ارسال بالای ۲ میلیون تومان ارسال رایگان در تهران\nپشتیبانی از ۷ صبح تا ۱۰ شب";
+const DEFAULT_ANNOUNCEMENT_BACKGROUND_COLOR = "#263d32";
 
 const emptyForm: SettingsForm = {
   storeName: "خاتون",
@@ -37,6 +44,9 @@ const emptyForm: SettingsForm = {
   termsText: "",
   isStoreEnabled: true,
   maintenanceMessage: "",
+  announcementText: DEFAULT_ANNOUNCEMENT_TEXT,
+  announcementBackgroundColor: DEFAULT_ANNOUNCEMENT_BACKGROUND_COLOR,
+  isAnnouncementEnabled: true,
 };
 
 function toForm(settings: StoreSettings): SettingsForm {
@@ -55,6 +65,11 @@ function toForm(settings: StoreSettings): SettingsForm {
     termsText: settings.termsText ?? "",
     isStoreEnabled: settings.isStoreEnabled,
     maintenanceMessage: settings.maintenanceMessage ?? "",
+    announcementText: settings.announcementText,
+    announcementBackgroundColor: /^#[0-9a-f]{6}$/i.test(settings.announcementBackgroundColor)
+      ? settings.announcementBackgroundColor.toLowerCase()
+      : DEFAULT_ANNOUNCEMENT_BACKGROUND_COLOR,
+    isAnnouncementEnabled: settings.isAnnouncementEnabled,
   };
 }
 
@@ -112,6 +127,16 @@ export default function AdminSettingsPage() {
       setError("آستانهٔ ارسال رایگان باید عدد صحیح نامنفی باشد.");
       return;
     }
+    const announcementText = form.announcementText.trim();
+    if (!announcementText) {
+      setError("متن نوار اطلاع‌رسانی نمی‌تواند خالی باشد.");
+      return;
+    }
+    const announcementBackgroundColor = form.announcementBackgroundColor.trim();
+    if (!/^#[0-9a-f]{6}$/i.test(announcementBackgroundColor)) {
+      setError("رنگ پس‌زمینهٔ نوار اطلاع‌رسانی باید کد شش‌رقمی مانند #263d32 باشد.");
+      return;
+    }
     setSaving(true);
     try {
       const saved = await apiRequest("/admin/settings", "PATCH", storeSettingsSchema, {
@@ -129,6 +154,9 @@ export default function AdminSettingsPage() {
         termsText: optionalText(form.termsText),
         isStoreEnabled: form.isStoreEnabled,
         maintenanceMessage: optionalText(form.maintenanceMessage),
+        announcementText,
+        announcementBackgroundColor,
+        isAnnouncementEnabled: form.isAnnouncementEnabled,
       });
       setForm(toForm(saved));
       setNotice("تنظیمات فروشگاه ذخیره شد.");
@@ -199,6 +227,18 @@ export default function AdminSettingsPage() {
             <label className="admin-field-wide">
               پیام حالت تعمیر
               <input value={form.maintenanceMessage} onChange={(event) => updateField("maintenanceMessage", event.target.value)} maxLength={500} placeholder="این پیام هنگام غیرفعال بودن فروشگاه نمایش داده می‌شود" />
+            </label>
+            <label className="admin-field-wide">
+              متن نوار اطلاع‌رسانی بالای سایت (هر خط یک پیام)
+              <textarea value={form.announcementText} onChange={(event) => updateField("announcementText", event.target.value)} rows={3} maxLength={500} placeholder={DEFAULT_ANNOUNCEMENT_TEXT} />
+            </label>
+            <label>
+              رنگ پس‌زمینهٔ نوار اطلاع‌رسانی
+              <input type="color" value={form.announcementBackgroundColor} onChange={(event) => updateField("announcementBackgroundColor", event.target.value)} />
+            </label>
+            <label className="admin-publish-toggle admin-field-wide">
+              <input type="checkbox" checked={form.isAnnouncementEnabled} onChange={(event) => updateField("isAnnouncementEnabled", event.target.checked)} />
+              نوار اطلاع‌رسانی بالای سایت فعال است
             </label>
             <label className="admin-field-wide">
               متن «دربارهٔ ما»

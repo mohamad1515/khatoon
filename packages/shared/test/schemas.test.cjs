@@ -109,6 +109,18 @@ test("store settings updates validate email and URLs without requiring every fie
   assert.equal(storeSettingsUpdateSchema.safeParse({ freeShippingThresholdToman: null }).success, true);
 });
 
+test("store settings updates validate the announcement bar fields", () => {
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementText: "line one\nline two" }).success, true);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementText: "   " }).success, false);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementText: "x".repeat(501) }).success, false);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementBackgroundColor: "#263d32" }).success, true);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementBackgroundColor: "#ABC123" }).success, true);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementBackgroundColor: "green" }).success, false);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ announcementBackgroundColor: "#263d3" }).success, false);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ isAnnouncementEnabled: false }).success, true);
+  assert.equal(storeSettingsUpdateSchema.safeParse({ isAnnouncementEnabled: "no" }).success, false);
+});
+
 test("campaign banner writes apply defaults and validate placement, tone, and link", () => {
   const parsed = campaignBannerWriteSchema.parse({ title: "کمپین ادویه", placement: "home-campaign" });
   assert.equal(parsed.sortOrder, 0);
